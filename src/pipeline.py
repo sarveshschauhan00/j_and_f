@@ -116,7 +116,7 @@ def main() -> None:
     parser.add_argument(
         "input",
         nargs="?",
-        default="../bt_eval_dataset_panels.json",
+        default="./bt_eval_dataset_panels.json",
         help="Path to the panel dataset JSON",
     )
     parser.add_argument(
