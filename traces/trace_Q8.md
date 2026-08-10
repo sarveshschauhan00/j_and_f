@@ -76,15 +76,15 @@ project; names come from the source model and may repeat across sources.
 ## ACT PLAN
 
 ```
-Based on the provided documents, the concrete grade "B45" is a legacy Swiss notation and there is no approved automatic mapping from B45 to an EN 206 grade on this project. Any panel with grade B45 must be flagged and confirmed by the engineering lead. Therefore, we cannot map B45 to any of the allowed grades (C30/37, C35/45, C40/50) without further confirmation.
-
 {"tool": "none"}
 ```
 
 ## ANSWER DRAFTED
 
 ```
-The knowledge base does not cover an approved mapping from grade B45 to an EN 206 grade for this project. Any panel with grade B45 must be flagged and confirmed by the engineering lead, as there is no automatic mapping allowed (08_concrete_grades.md).
+Do not map it automatically. On this project, there is **no approved automatic mapping** from legacy Swiss grade **B45** to any EN 206 grade. **Any B45 panel must be flagged and confirmed by the engineering lead**. The allowed project grades are **C30/37, C35/45, and C40/50**, but none is an approved automatic substitute for B45. [08_concrete_grades.md] [02_project_spec_rev_B.md]
+
+So for **WP-110**, the correct action is: **flag for engineering lead confirmation; do not assign a mapped grade yourself**. [08_concrete_grades.md]
 ```
 
 ## VERIFY

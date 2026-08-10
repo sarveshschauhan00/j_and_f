@@ -76,19 +76,15 @@ CA-07.2 All other panels remain governed by the project specification.
 ## ACT PLAN
 
 ```
-To determine the concrete cover that applies to reinforcement, we need to refer to the current project specification. According to Document 02, Project Specification — BT-EVAL-DC01, Revision B, the concrete cover to reinforcement is specified as 30 mm on all faces. This is the most recent and active specification, superseding the previous revision.
-
-Therefore, no tool is needed to answer the question.
-
-```json
 {"tool": "none"}
-```
 ```
 
 ## ANSWER DRAFTED
 
 ```
-The concrete cover to reinforcement is 30 mm on all faces, as specified in the current Project Specification — BT-EVAL-DC01, Revision B (02_project_spec_rev_B.md).
+The reinforcement cover is **30 mm on all faces** per the current project specification, Revision B: “Concrete cover to reinforcement: 30 mm all faces.” [02_project_spec_rev_B.md]
+
+CA-07 changes opening edge clearance for perimeter panels only; it does **not** change reinforcement cover. [03_customer_amendment_CA07.md]
 ```
 
 ## VERIFY

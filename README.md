@@ -14,8 +14,7 @@ cd j_f          # wherever you placed the files
 pip install -r requirements.txt
 
 # 3. Run the pipeline against the provided dataset
-cd src
-python pipeline.py
+python src/pipeline.py
 
 # Outputs are written to ../outputs/
 #   validation_report.json
@@ -110,3 +109,12 @@ Full reasoning for each decision is in **DECISIONS.md**.
 
 Python ≥ 3.8 (uses `from __future__ import annotations`; no walrus operators or
 match/case).  Tested on Python 3.11.
+
+## Part 2 (Agent & RAG)
+
+To run the evaluation suite offline (the agent will load the cached responses):
+```bash
+OFFLINE_MODE=1 PYTHONPATH=src/agent:src .venv/bin/python src/run_evals.py
+```
+
+This will evaluate the agent on all public test cases and output the result to `EVAL_REPORT.md`, without requiring any API keys.

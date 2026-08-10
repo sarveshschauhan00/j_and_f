@@ -75,19 +75,7 @@ S5. Panel weight is computed from NET concrete volume at project density. (uncha
 ## ACT PLAN
 
 ```
-To determine if WP-109 can be transported on the standard trailer, we need to check the following constraints based on the provided documents:
-
-1. **Max Payload**: The standard trailer has a max payload of 12,000 kg. We need to check the weight of WP-109 using the net volume as per the project specification.
-
-2. **Max Cargo Height**: The standard trailer has a max cargo height of 3,600 mm. We need to check the height of WP-109.
-
-3. **Max Cargo Width**: The standard trailer has a max cargo width of 3,000 mm. Additionally, any panel wider than 9,000 mm requires a documented transport study.
-
-To check these constraints, we need to get the panel data for WP-109, which includes its dimensions and weight.
-
-```json
 {"tool": "get_panel_data", "args": {"panel_id": "WP-109"}}
-```
 ```
 
 ## TOOL EXECUTED: get_panel_data
@@ -138,17 +126,59 @@ Panel Data for WP-109:
 ## ANSWER DRAFTED
 
 ```
-To determine if panel WP-109 can be transported on the standard trailer, we need to check the following constraints from the relevant documents:
+Based on the provided data, **WP-109 cannot be released for transport on the standard trailer as-is**, because it exceeds the route width limit and also triggers the project’s mandatory transport-study requirement for wide panels. It does meet the stated height limit. Weight cannot be confirmed from the knowledge base because project density is not provided, so I cannot verify that constraint. Sources: `06_transport_memo.md`, `02_project_spec_rev_B.md`.
 
-1. **Max Panel Weight**: The maximum panel weight for transport is 12,000 kg (02_project_spec_rev_B.md). The weight of WP-109 should be calculated using the NET concrete volume, but the specific weight is not provided in the tool output. Assuming it is within the limit, we proceed to the next checks.
+Checked constraints:
 
-2. **Max Cargo Height**: The maximum cargo height is 3,600 mm (06_transport_memo.md). WP-109 has a height of 3,500 mm, which is within the limit.
+- **Trailer max cargo width = 3,000 mm** on the Alpine DC route. WP-109 width is **12,500 mm**, so it **exceeds** the standard trailer route width limit. Loads exceeding any limit require a **special permit** or **split into multiple elements**. Source: `06_transport_memo.md`.
+- **Project transport-study trigger for width > 9,000 mm**. WP-109 width is **12,500 mm**, so it **requires a documented transport study before release**, regardless of weight. Source: `02_project_spec_rev_B.md`.
+- **Trailer / project max cargo height = 3,600 mm**. WP-109 height is **3,500 mm**, so it **meets** the height limit. Sources: `06_transport_memo.md`, `02_project_spec_rev_B.md`.
+- **Max panel weight = 12,000 kg** for transport. This must be computed from **NET concrete volume at project density**. While the panel geometry and openings are available from the tool output, the **project density is not provided in the knowledge base**, so I **cannot confirm compliance with the weight limit** from the documents alone. Sources: `02_project_spec_rev_B.md`.
 
-3. **Max Cargo Width**: The maximum cargo width is 3,000 mm (06_transport_memo.md). WP-109 has a width of 12,500 mm, which exceeds this limit. Therefore, WP-109 cannot be transported on the standard trailer without a special permit or splitting into multiple elements.
+Tool output used exactly:
+`Tool get_panel_data returned:
+Panel Data for WP-109:
+{
+  "id": "WP-109",
+  "width": 12500.0,
+  "height": 3500.0,
+  "thickness": 250.0,
+  "concrete_grade": "C40/50",
+  "openings": [
+    {
+      "id": "WP-109-O1",
+      "type": "door",
+      "x": 2000.0,
+      "y": 150.0,
+      "w": 1200.0,
+      "h": 2400.0
+    },
+    {
+      "id": "WP-109-O2",
+      "type": "window",
+      "x": 6000.0,
+      "y": 1200.0,
+      "w": 1800.0,
+      "h": 1200.0
+    }
+  ],
+  "embeds": [
+    {
+      "id": "WP-109-E1",
+      "type": "lifting_anchor",
+      "x": 2000.0,
+      "y": 3350.0
+    },
+    {
+      "id": "WP-109-E2",
+      "type": "lifting_anchor",
+      "x": 10500.0,
+      "y": 3350.0
+    }
+  ]
+}`
 
-4. **Transport Study Requirement**: Any panel wider than 9,000 mm requires a documented transport study before release (02_project_spec_rev_B.md). WP-109 is 12,500 mm wide, so a transport study is mandatory.
-
-Based on these constraints, WP-109 cannot be transported on the standard trailer without obtaining a special permit and conducting a transport study due to its width exceeding the maximum cargo width and the requirement for a transport study for panels wider than 9,000 mm.
+So the answer is **no, not on the standard trailer without further action**, because the **width alone disqualifies it** for the standard Alpine DC route, and it also **requires a documented transport study before release**. Sources: `06_transport_memo.md`, `02_project_spec_rev_B.md`.
 ```
 
 ## VERIFY

@@ -75,17 +75,15 @@ engineering lead. Do not auto-map.
 ## ACT PLAN
 
 ```
-To determine the concrete cover that applies to reinforcement on this project, we should refer to the current project specification document. According to Document 02, "Project Specification — BT-EVAL-DC01, Revision B (CURRENT)," the concrete cover to reinforcement is specified as 30 mm on all faces. This document supersedes Revision A, which specified a 25 mm cover.
-
-Therefore, the concrete cover that applies to reinforcement on this project is 30 mm.
-
 {"tool": "none"}
 ```
 
 ## ANSWER DRAFTED
 
 ```
-The concrete cover to reinforcement on this project is 30 mm on all faces, as specified in the current Project Specification — BT-EVAL-DC01, Revision B (02_project_spec_rev_B.md).
+The applicable concrete cover is **30 mm to reinforcement on all faces** per the current project specification, Revision B, which supersedes Revision A. [02_project_spec_rev_B.md]
+
+Revision A listed **25 mm**, but it is superseded and not governing. [01_project_spec_rev_A.md]
 ```
 
 ## VERIFY

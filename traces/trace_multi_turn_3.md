@@ -91,7 +91,9 @@ Transport Verdict: transportable
 ## ANSWER DRAFTED
 
 ```
-The net area of panel WP-103, given the decision to use the UNION of overlapping openings for net area computation, is 7.860 m² (03_customer_amendment_CA07.md).
+Given the recorded project decision to compute net area using the **UNION of overlapping openings**, the net area of **WP-103** is **7.860 m²**. This matches the tool result: “**Panel WP-103 (Union Openings): Net Area: 7.860 m2**.” [Tool Results]
+
+The net-area convention is explicitly not standardized in the glossary and must be recorded per deliverable, so the recorded project decision governs here. [09_glossary_bbs.md]
 ```
 
 ## VERIFY

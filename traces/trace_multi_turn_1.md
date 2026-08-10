@@ -8,5 +8,5 @@ For this project we decide: net area is computed with the UNION of overlapping o
 ## MEMORY SAVED
 
 ```
-net_area_computation = UNION of overlapping openings
+net_area_overlapping_openings = Compute net area using the UNION of overlapping openings, not the simple sum.
 ```
