@@ -1,0 +1,278 @@
+[
+  {
+    "panel_id": "WP-107",
+    "entity_id": "WP-107",
+    "rule": "R1",
+    "severity": "warning",
+    "message": "Field 'height' was a string '2600'; coerced to float 2600.0. (R1: dimensions must be numeric)",
+    "details": {
+      "field": "height",
+      "original_type": "str",
+      "original_value": "2600",
+      "coerced_value": 2600.0
+    }
+  },
+  {
+    "panel_id": "WP-102",
+    "entity_id": "WP-102",
+    "rule": "R2",
+    "severity": "error",
+    "message": "Panel ID 'WP-102' appears 2 times. This panel has been assigned id 'WP-102'.",
+    "details": {
+      "original_id": "WP-102",
+      "assigned_id": "WP-102",
+      "occurrences": 2
+    }
+  },
+  {
+    "panel_id": "WP-102-DUP4",
+    "entity_id": "WP-102-DUP4",
+    "rule": "R2",
+    "severity": "error",
+    "message": "Panel ID 'WP-102' appears 2 times. This panel has been assigned id 'WP-102-DUP4'.",
+    "details": {
+      "original_id": "WP-102",
+      "assigned_id": "WP-102-DUP4",
+      "occurrences": 2
+    }
+  },
+  {
+    "panel_id": "WP-102",
+    "entity_id": "WP-102-O1",
+    "rule": "R3",
+    "severity": "error",
+    "message": "Opening WP-102-O1 extends outside the panel outline (bounds L=2400.0 B=800.0 R=3200.0 T=1700.0 vs panel 0,0–3000.0,2600.0).",
+    "details": {
+      "opening_bounds": {
+        "left": 2400.0,
+        "bottom": 800.0,
+        "right": 3200.0,
+        "top": 1700.0
+      },
+      "panel_bounds": {
+        "left": 0,
+        "bottom": 0,
+        "right": 3000.0,
+        "top": 2600.0
+      }
+    }
+  },
+  {
+    "panel_id": "WP-102",
+    "entity_id": "WP-102-O1",
+    "rule": "R4",
+    "severity": "error",
+    "message": "Opening WP-102-O1 right edge is -200.0 mm from the panel edge (minimum 100 mm; exactly 100 mm is compliant).",
+    "details": {
+      "edge": "right",
+      "clearance_mm": -200.0,
+      "minimum_mm": 100.0
+    }
+  },
+  {
+    "panel_id": "WP-103",
+    "entity_id": "WP-103-O1+WP-103-O2",
+    "rule": "R3",
+    "severity": "error",
+    "message": "Openings WP-103-O1 and WP-103-O2 overlap each other.",
+    "details": {
+      "opening_1": "WP-103-O1",
+      "bounds_1": {
+        "left": 600.0,
+        "bottom": 800.0,
+        "right": 1500.0,
+        "top": 1600.0
+      },
+      "opening_2": "WP-103-O2",
+      "bounds_2": {
+        "left": 1200.0,
+        "bottom": 900.0,
+        "right": 2100.0,
+        "top": 1800.0
+      }
+    }
+  },
+  {
+    "panel_id": "WP-103",
+    "entity_id": "WP-103-E1",
+    "rule": "R6",
+    "severity": "error",
+    "message": "Embed WP-103-E1 at (1300.0, 1200.0) lies strictly inside opening WP-103-O1 (bounds L=600.0 B=800.0 R=1500.0 T=1600.0).",
+    "details": {
+      "embed_id": "WP-103-E1",
+      "embed_position": {
+        "x": 1300.0,
+        "y": 1200.0
+      },
+      "opening_id": "WP-103-O1",
+      "opening_bounds": {
+        "left": 600.0,
+        "bottom": 800.0,
+        "right": 1500.0,
+        "top": 1600.0
+      }
+    }
+  },
+  {
+    "panel_id": "WP-103",
+    "entity_id": "WP-103-E1",
+    "rule": "R6",
+    "severity": "error",
+    "message": "Embed WP-103-E1 at (1300.0, 1200.0) lies strictly inside opening WP-103-O2 (bounds L=1200.0 B=900.0 R=2100.0 T=1800.0).",
+    "details": {
+      "embed_id": "WP-103-E1",
+      "embed_position": {
+        "x": 1300.0,
+        "y": 1200.0
+      },
+      "opening_id": "WP-103-O2",
+      "opening_bounds": {
+        "left": 1200.0,
+        "bottom": 900.0,
+        "right": 2100.0,
+        "top": 1800.0
+      }
+    }
+  },
+  {
+    "panel_id": "WP-106",
+    "entity_id": "WP-106",
+    "rule": "R5",
+    "severity": "error",
+    "message": "Panel is missing required field(s) ['thickness']. Quantities cannot be computed. No values were guessed.",
+    "details": {
+      "missing_fields": [
+        "thickness"
+      ]
+    }
+  },
+  {
+    "panel_id": "WP-107",
+    "entity_id": "WP-107-O1",
+    "rule": "R3",
+    "severity": "error",
+    "message": "Opening WP-107-O1 extends outside the panel outline (bounds L=1100.0 B=-50.0 R=2000.0 T=850.0 vs panel 0,0–3000.0,2600.0).",
+    "details": {
+      "opening_bounds": {
+        "left": 1100.0,
+        "bottom": -50.0,
+        "right": 2000.0,
+        "top": 850.0
+      },
+      "panel_bounds": {
+        "left": 0,
+        "bottom": 0,
+        "right": 3000.0,
+        "top": 2600.0
+      }
+    }
+  },
+  {
+    "panel_id": "WP-107",
+    "entity_id": "WP-107-O1",
+    "rule": "R4",
+    "severity": "error",
+    "message": "Opening WP-107-O1 bottom edge is -50.0 mm from the panel edge (minimum 100 mm; exactly 100 mm is compliant).",
+    "details": {
+      "edge": "bottom",
+      "clearance_mm": -50.0,
+      "minimum_mm": 100.0
+    }
+  },
+  {
+    "panel_id": "WP-108",
+    "entity_id": "WP-108-O2",
+    "rule": "R4",
+    "severity": "error",
+    "message": "Opening WP-108-O2 top edge is 60.0 mm from the panel edge (minimum 100 mm; exactly 100 mm is compliant).",
+    "details": {
+      "edge": "top",
+      "clearance_mm": 60.0,
+      "minimum_mm": 100.0
+    }
+  },
+  {
+    "panel_id": "WP-110",
+    "entity_id": "WP-110",
+    "rule": "R7",
+    "severity": "error",
+    "message": "concrete_grade 'B45' is not in the project's allowed grades ['C30/37', 'C35/45', 'C40/50'].",
+    "details": {
+      "grade": "B45",
+      "allowed_grades": [
+        "C30/37",
+        "C35/45",
+        "C40/50"
+      ]
+    }
+  },
+  {
+    "panel_id": "WP-110",
+    "entity_id": "WP-110",
+    "rule": "R8",
+    "severity": "warning",
+    "message": "Fabrication 'width' rounded 3201.0 → 3200.0 mm (deviation 1.0 mm, R9 traceability recorded).",
+    "details": {
+      "field": "width",
+      "source_mm": 3201.0,
+      "fabrication_mm": 3200.0,
+      "deviation_mm": 1.0
+    }
+  },
+  {
+    "panel_id": "WP-110",
+    "entity_id": "WP-110-O1",
+    "rule": "R8",
+    "severity": "warning",
+    "message": "Fabrication opening dim 'WP-110-O1.x' rounded 997.0 → 995.0 mm (deviation 2.0 mm).",
+    "details": {
+      "opening_id": "WP-110-O1",
+      "field": "x",
+      "source_mm": 997.0,
+      "fabrication_mm": 995.0,
+      "deviation_mm": 2.0
+    }
+  },
+  {
+    "panel_id": "WP-110",
+    "entity_id": "WP-110-O1",
+    "rule": "R8",
+    "severity": "warning",
+    "message": "Fabrication opening dim 'WP-110-O1.y' rounded 901.0 → 900.0 mm (deviation 1.0 mm).",
+    "details": {
+      "opening_id": "WP-110-O1",
+      "field": "y",
+      "source_mm": 901.0,
+      "fabrication_mm": 900.0,
+      "deviation_mm": 1.0
+    }
+  },
+  {
+    "panel_id": "WP-110",
+    "entity_id": "WP-110-O1",
+    "rule": "R8",
+    "severity": "warning",
+    "message": "Fabrication opening dim 'WP-110-O1.w' rounded 1207.0 → 1205.0 mm (deviation 2.0 mm).",
+    "details": {
+      "opening_id": "WP-110-O1",
+      "field": "w",
+      "source_mm": 1207.0,
+      "fabrication_mm": 1205.0,
+      "deviation_mm": 2.0
+    }
+  },
+  {
+    "panel_id": "WP-110",
+    "entity_id": "WP-110-O1",
+    "rule": "R8",
+    "severity": "warning",
+    "message": "Fabrication opening dim 'WP-110-O1.h' rounded 993.0 → 995.0 mm (deviation 2.0 mm).",
+    "details": {
+      "opening_id": "WP-110-O1",
+      "field": "h",
+      "source_mm": 993.0,
+      "fabrication_mm": 995.0,
+      "deviation_mm": 2.0
+    }
+  }
+]

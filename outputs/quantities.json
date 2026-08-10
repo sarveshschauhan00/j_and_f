@@ -1,0 +1,74 @@
+[
+  {
+    "panel_id": "WP-101",
+    "gross_area_m2": 8.96,
+    "net_area_m2": 7.76,
+    "volume_m3": 1.552,
+    "weight_kg": 3880.0,
+    "transport_verdict": "transportable"
+  },
+  {
+    "panel_id": "WP-102",
+    "gross_area_m2": 7.8,
+    "net_area_m2": 7.8,
+    "volume_m3": 1.404,
+    "weight_kg": 3510.0,
+    "transport_verdict": "transportable"
+  },
+  {
+    "panel_id": "WP-103",
+    "gross_area_m2": 9.18,
+    "net_area_m2": 7.86,
+    "volume_m3": 1.572,
+    "weight_kg": 3930.0,
+    "transport_verdict": "transportable"
+  },
+  {
+    "panel_id": "WP-104",
+    "gross_area_m2": 10.26,
+    "net_area_m2": 9.06,
+    "volume_m3": 1.812,
+    "weight_kg": 4530.0,
+    "transport_verdict": "transportable"
+  },
+  {
+    "panel_id": "WP-102-DUP4",
+    "gross_area_m2": 7.54,
+    "net_area_m2": 7.54,
+    "volume_m3": 1.508,
+    "weight_kg": 3770.0,
+    "transport_verdict": "transportable"
+  },
+  {
+    "panel_id": "WP-107",
+    "gross_area_m2": 7.8,
+    "net_area_m2": 7.8,
+    "volume_m3": 1.56,
+    "weight_kg": 3900.0,
+    "transport_verdict": "transportable"
+  },
+  {
+    "panel_id": "WP-108",
+    "gross_area_m2": 8.96,
+    "net_area_m2": 7.494,
+    "volume_m3": 1.4988,
+    "weight_kg": 3747.0,
+    "transport_verdict": "transportable"
+  },
+  {
+    "panel_id": "WP-109",
+    "gross_area_m2": 43.75,
+    "net_area_m2": 38.71,
+    "volume_m3": 9.6775,
+    "weight_kg": 24193.75,
+    "transport_verdict": "non-transportable"
+  },
+  {
+    "panel_id": "WP-110",
+    "gross_area_m2": 8.946795,
+    "net_area_m2": 7.748244,
+    "volume_m3": 1.549649,
+    "weight_kg": 3874.122,
+    "transport_verdict": "transportable"
+  }
+]

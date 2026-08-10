@@ -1,0 +1,36 @@
+# Secrets — NEVER commit
+.env
+.env.*
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Pytest
+.pytest_cache/
+.cache/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Knowledge base zip (keep the dataset JSON, exclude the zip if needed)
+# bt_eval_knowledge_base*.zip   ← un-comment if you want to exclude it
+
+# Generated outputs (committed intentionally for one full run)
+# outputs/   ← keep outputs committed per submission spec
