@@ -37,16 +37,23 @@ class TraceLogger:
         self.trace_dir = Path(__file__).parent.parent.parent / trace_dir
         self.trace_dir.mkdir(exist_ok=True)
         self.current_trace = []
+        self.json_data = {}
         self.trace_file = None
+        self.json_file = None
 
     def start_trace(self, question_id: str):
         self.trace_file = self.trace_dir / f"trace_{question_id}.md"
+        self.json_file = self.trace_dir / f"trace_{question_id}.json"
         self.current_trace = [f"# Trace for {question_id}"]
+        self.json_data = {"question_id": question_id, "steps": []}
 
     def log(self, step: str, content: str):
         self.current_trace.append(f"## {step}\n\n```\n{content}\n```\n")
+        self.json_data["steps"].append({"step": step, "content": content})
         if self.trace_file:
             self.trace_file.write_text("\n".join(self.current_trace), encoding="utf-8")
+        if self.json_file:
+            self.json_file.write_text(json.dumps(self.json_data, indent=2), encoding="utf-8")
 
 
 class AgentGraph:
