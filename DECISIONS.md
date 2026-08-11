@@ -1,195 +1,105 @@
-# DECISIONS.md — BuildTwin Eval Part 1
+# DECISIONS.md
 
-All decisions made during implementation are documented here.
-Where two rules interact or inputs are ambiguous, reasoning is explicit.
-"Honesty clause": every inconsistency found is named.
+Assumptions, ambiguities, contradictions, and trade-offs — everything I found and what I did about it.
 
 ---
 
-## Assumptions (spec-compliant, no ambiguity)
+## Part 1 — Pipeline
 
-| # | Assumption |
-|---|-----------|
-| A1 | Coordinate origin: bottom-left of panel elevation; x right, y upward (as specified). |
-| A2 | Concrete density: 2500 kg/m³ (as specified). |
-| A3 | `project.units = "mm"` is the declared target unit for all outputs. |
-| A4 | All calculations use raw (source) dimensions, not R8-rounded values. |
-| A5 | `geometry_valid=True` openings only contribute to net area. |
+### Assumptions
 
----
-
-## Ambiguities and Contradictions Found
-
-### 1 · WP-104: Dimensions in Metres (R1)
-
-**What I found**: `width=3.6`, `height=2.85`, `thickness=0.2`, and all opening /
-embed coordinates are also small floats (e.g. `x=1.1`).
-
-**Decision**: If `width < 100` OR `height < 100` (in the source value), infer
-the panel is in metres and multiply every dimension — panel dims AND opening
-and embed coordinates — by 1 000.
-
-**Rationale**: No real precast wall panel is < 100 mm wide. The 100 mm
-threshold is the same minimum clearance as R4, making it a natural boundary.
-The conversion is flagged as an R1 warning and recorded in `provenance`.
-
-**Risk**: A legitimate 90 mm-thick internal separator panel (a niche product)
-would be misclassified. Documented here; never silently fixed.
+- Coordinate origin: bottom-left, x→right, y→up (per spec).
+- Density: 2500 kg/m³, units: mm (per spec).
+- Quantities use raw source dimensions, not R8-rounded values.
+- Only `geometry_valid` openings contribute to net area.
 
 ---
 
-### 2 · WP-102: Duplicate Panel ID (R2)
+### Seeded Issues Found
 
-**What I found**: Two panels in the source carry id `"WP-102"`.  The second
-occurrence (list index 4) has different name, different width (2900 vs 3000),
-and no openings — it is clearly a distinct physical panel with a data-entry error.
+**WP-104 — Dimensions in metres.**
+Values like `width=3.6` are clearly metres. I infer metres when width or height < 100 mm (no real panel is that small) and scale ×1000. Flagged as R1 warning with full provenance. Risk: a sub-100 mm panel would be misclassified — documented, not hidden.
 
-**Decision**: Rename the second occurrence to `WP-102-DUP4` (index-suffixed)
-so both panels are processable and reportable. Both receive an R2 defect.
-Neither is silently discarded.
+**WP-102 — Duplicate ID.**
+Two different panels share `"WP-102"`. I rename the second to `WP-102-DUP4` and flag both with R2 errors. Choosing one over the other would require authority I don't have.
 
-**Rationale**: Choosing one over the other would require authoring-tool
-authority we do not have. Downstream users can see both and decide.
+**WP-107 — String height `"2600"`.**
+Coerced to float, flagged as R1 warning. Discarding the panel for a type error alone would be disproportionate.
 
----
+**WP-106 — Missing thickness.**
+Status → `rejected`. Per R5, never guess a value. No quantities produced.
 
-### 3 · WP-107: `height` is a String (R1)
+**WP-103 — Overlapping openings + embed inside opening.**
+O1 and O2 overlap by 300×700 mm. Embed E1 sits inside both. Net area uses the *union* of openings (not the sum) to avoid double-counting. E1 gets two R6 defects — one per containing opening. This is the "where two rules interact badly" the spec warns about.
 
-**What I found**: `"height": "2600"` (JSON string, not number).
+**WP-107 — Opening at y = −50.**
+Bottom edge below the panel. Marked `geometry_valid=False`, excluded from net area. Including an out-of-bounds opening would produce meaningless geometry.
 
-**Decision**: Coerce to `float(2600.0)`, record as R1 warning with full
-provenance. The value is unambiguously numeric; discarding the panel for a
-type issue alone would be disproportionate.
+**WP-102 — Opening extends past panel edge.**
+Right edge = 3200 mm > panel width 3000 mm. Same treatment: R3 error, excluded from deduction.
 
----
+**WP-108 — Clearance boundary: exactly 100 mm vs 60 mm.**
+O1's left clearance = exactly 100 mm → **compliant** (spec says "closer than 100 mm" is a violation). O2's top clearance = 60 mm → R4 violation.
 
-### 4 · WP-106: Missing `thickness` Field (R5)
+**WP-110 — Grade B45 (not allowed).**
+R7 error. Quantities still computed — R5 is the only rule that blocks computation. Also triggers R8: five dimensions don't round to 5 mm (width 3201→3200, opening x/y/w/h all off by 1–2 mm).
 
-**What I found**: The panel object has no `thickness` key at all.
+**R8 vs R9 tension.**
+R8 wants rounded fabrication dims; R9 wants source-exact traceability. Solution: `normalized_panels.json` stores source values (R9), each panel's `fabrication` sub-object stores rounded values (R8), and any deviation generates an R8 defect (which also satisfies R9's "record every deviation" requirement).
 
-**Decision**: Status = `"rejected"`. Volume and weight require thickness; per
-R5 we never guess a default. No quantities are produced. All other defect
-checks are skipped for rejected panels.
-
----
-
-### 5 · WP-103: Overlapping Openings (R3) and Embed Inside Opening (R6)
-
-**What I found**:
-- O1 bounds: (600, 800) → (1500, 1600) mm
-- O2 bounds: (1200, 900) → (2100, 1800) mm
-- Overlap region: (1200, 900) → (1500, 1600) = 300 × 700 = 210 000 mm²
-- Embed E1 at (1300, 1200) lies **strictly inside both O1 and O2**.
-
-**Decision for net area**: Use the *union* area of valid openings
-(1 320 000 mm² = 1.32 m²), not the sum (1 530 000 mm²). Double-counting
-would artificially reduce the net area, producing a lower (and wrong) weight.
-
-**Decision for R6**: E1 gets two R6 defects — one per containing opening.
-Both defects are diagnostic; the engineer can see the full picture.
-
-**Status**: `"degraded"` (quantities still computable).
+**WP-109 — Non-transportable.**
+Weight = 24,194 kg (exceeds 12,000 kg limit). Height 3,500 mm is within 3,600 mm limit. Weight is the binding constraint.
 
 ---
 
-### 6 · WP-107: Opening `y = −50` (R3)
+### What I didn't do (Part 1)
 
-**What I found**: Opening O1 has `y = −50`, placing its bottom edge 50 mm
-below the panel origin — outside the panel.
-
-**Decision**: Mark `geometry_valid = False` for this opening; exclude it from
-net area computation. Net area = gross area (no valid openings).
-
-**Rationale**: Including an out-of-bounds opening in quantities would produce a
-net area larger than gross (if negative) or geometrically meaningless. The R3
-error is recorded; the panel is still computed with `status = "degraded"`.
+- No geometry repair (invalid openings excluded, not clipped).
+- No duplicate resolution (both WP-102 panels kept — choosing requires engineering authority).
+- No separate fabrication drawing output.
 
 ---
 
-### 7 · WP-102 (first occurrence): Opening Outside Panel (R3)
+## Part 2 — Agent
 
-**What I found**: Opening O1 at `x=2400, w=800` → right edge = 3 200 mm, but
-`panel.width = 3 000` mm. The opening exceeds the right edge by 200 mm.
+### Key Design Choices
 
-**Decision**: R3 error recorded, `geometry_valid = False`, excluded from net area.
-Status `"degraded"` (on top of the R2 duplicate-ID defect).
+**Hand-rolled state machine** instead of LangGraph. Every node is a Python method, every transition is visible. ~250 lines, zero framework dependencies. Easier to debug and walk through in a defense call.
 
----
+**Markdown-aware chunking.** Split KB documents by headers. With only 14 chunks total, the 1500-token budget is the real constraint, not retrieval precision.
 
-### 8 · WP-108: O1 Left Clearance = Exactly 100 mm (R4 boundary)
+**tiktoken for context budget.** Exact token counting with `cl100k_base` encoding. The 1500-token limit is asserted in `DocumentStore.search()` before any LLM call.
 
-**What I found**: `x = 100`, so the left edge clearance is **exactly** 100 mm.
+**Durable memory ≠ chat history.** `SessionMemory` saves decisions to `session_memory.json` as key-value pairs. Injected into every prompt preamble. Turn 3 correctly recalls the UNION decision from Turn 1 even though Turn 1's raw text is gone from the context window.
 
-**Decision**: **Compliant.** R4 states "closer than 100 mm is a violation;
-exactly 100 mm is compliant."
+**CachedLLM for offline grading.** Responses saved to `llm_cache.json` keyed by exact prompt. Graders get identical behaviour without API keys. Cache misses raise explicit errors — never silent fallbacks.
 
-**Also found**: O2 (`y=2000, h=740`) → top clearance = 2 800 − 2 740 = **60 mm** →
-**R4 violation** (top edge too close).
+**Six tools** expose Part 1 as callable functions. The LLM never does arithmetic — it orchestrates tools that do. `check_all_clearances` was added specifically so the agent can answer "which panels violate the rule?" without needing to know panel IDs upfront.
+
+**Conversation history for anaphora.** Q2 ("And for WP-109?") references Q1's topic. A minimal history (last 3 question texts) is injected so the LLM can resolve pronouns without blowing the token budget.
 
 ---
 
-### 9 · WP-110: Invalid Concrete Grade "B45" (R7)
+### Ambiguities Found (Part 2)
 
-**What I found**: `concrete_grade = "B45"`, not in `["C30/37", "C35/45", "C40/50"]`.
-"B45" is a DIN grade designation; the project requires EN designations.
+**Decoy document `10_travel_policy.md`.** Contains "clearance," "perimeter," "transport," "weight" — all keyword matches for engineering queries, but it's about office travel policy. No special filtering needed; the token budget and LLM judgment handle it.
 
-**Decision**: R7 error recorded, status `"degraded"`. Quantities ARE still
-computed — R5 is the only rule that blocks computation (missing fields), not R7.
+**Rev A vs Rev B both retrieved.** FAISS returns both revisions. The ANSWER prompt enforces precedence; the VERIFY node catches superseded citations. This loop fired on Q1 — caught a Rev A citation and corrected it.
 
----
-
-### 10 · R8 vs R9 Tension
-
-**Interaction found**: R8 requires fabrication dims rounded to 5 mm; R9 requires
-output dims to match the source model exactly.
-
-**Decision**:
-- `normalized_panels.json` stores **source values** (R9 compliance).
-- Each panel's `fabrication` sub-object stores the **R8-rounded** values for
-  the fabricator.
-- Any dimension where rounding changes the value generates an **R8 defect**
-  (which simultaneously satisfies R9's "any deviation is recorded" requirement).
-
-**Effect on WP-110**: Seven dimensions deviate (width 3201→3200, O1.x 997→995,
-O1.y 901→900, O1.w 1207→1205, O1.h 993→995). All produce R8 defects.
+**Net area convention not standardized.** The glossary explicitly says this isn't decided project-wide. The `quantities` tool accepts `union_overlapping` as a parameter. The multi-turn session demonstrates how a user sets this via a project decision, and the agent honours it through memory.
 
 ---
 
-### 11 · WP-109: Transport Check (R10)
+### What I didn't do (Part 2)
 
-**Calculated**:
-- Net area = 43.75 − 2.88 − 2.16 = **38.71 m²**
-- Volume = 38.71 × 0.250 = 9.6775 m³
-- Weight = 9.6775 × 2 500 = **24 193.75 kg** → exceeds 12 000 kg limit
+- No BM25 hybrid retrieval (pure semantic search is sufficient for 14 chunks).
+- Tool calls extracted via regex, not structured output parsing.
+- No adversarial retrieval test cases committed (would need cache regeneration).
 
-**Verdict**: `"non-transportable"`.  Height (3 500 mm) is within the 3 600 mm
-limit, so weight is the binding constraint.
+### What I'd do with one more day
 
----
-
-## What I Did NOT Do
-
-1. **No geometry repair**: Invalid openings are excluded, not clipped to the
-   panel boundary.
-2. **No duplicate resolution**: Both WP-102 panels are kept and processed.
-   Choosing between them would require engineering authority not in the brief.
-3. **No unit detection below 100 mm**: The heuristic (< 100 mm → metres) will
-   misclassify a valid sub-100 mm panel. Accepted as a documented trade-off.
-4. **No fabrication drawing output file**: Fabrication dims are embedded in
-   `normalized_panels.json`. A separate CAD/PDF output was not in scope.
-5. **No R3 overlap repair**: Overlapping openings are both flagged; no attempt
-   is made to merge or clip them.
-
----
-
-## What I Would Do With One More Day
-
-1. Expose `validate_panels`, `quantities`, and `clearance_check(min_mm)` as
-   tool-callable functions for the Part 2 agent.
-2. More sophisticated unit detection: check dimensional consistency across
-   panel + openings (a 3.6 m panel with a 1200 mm opening is self-contradictory).
-3. Configurable clearance minimum (not hard-coded to 100 mm) to support the
-   Part 2 `clearance_check` tool.
-4. Parallel validation for large datasets using `concurrent.futures`.
-5. Richer CLI: coloured output, JSON-streaming progress, machine-readable
-   summary for CI pipelines.
+- Add a document router that pre-filters by status (ACTIVE/SUPERSEDED/ARCHIVED) before semantic search.
+- Implement BM25 hybrid retrieval for better keyword matching.
+- Add 4+ custom eval cases including adversarial retrieval.
+- Use OpenAI function calling instead of regex-based tool extraction.
+- Add a `classify_panel` tool that directly returns perimeter/non-perimeter status.
