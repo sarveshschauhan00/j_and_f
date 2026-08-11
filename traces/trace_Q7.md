@@ -128,19 +128,18 @@ Panel Data for WP-101:
 ## ANSWER DRAFTED
 
 ```
-Each vertical edge bar runs the **clear opening height plus 40d anchorage at each end** per EB1 in the opening edge-bar standard [04_standard_edge_bars.md].
+Each vertical edge bar runs the **clear opening height plus 40d anchorage at each end** per EB1 in **04_standard_edge_bars.md**.
 
 For WP-101’s window:
-- Clear opening height = **1000 mm** from the panel data tool output
-- Bar size = **T12** per EB1 [04_standard_edge_bars.md]
-- 40d for T12 = **480 mm** at each end [09_glossary_bbs.md]
+- Clear opening height = **1000 mm** from the tool output
+- Bar size = **T12** per EB1 in **04_standard_edge_bars.md**
+- 40d for T12 = **480 mm** each end per **09_glossary_bbs.md**
 
 So each vertical edge bar length is:
 
-**1000 + 480 + 480 = 1960 mm** [04_standard_edge_bars.md] [09_glossary_bbs.md]
+**1000 + 480 + 480 = 1960 mm**
 
-Tool output used:
-- `WP-101-O1 ... "h": 1000.0`
+Answer: **1960 mm each**. Sources: **04_standard_edge_bars.md**, **09_glossary_bbs.md**.
 ```
 
 ## VERIFY

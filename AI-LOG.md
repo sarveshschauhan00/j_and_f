@@ -4,7 +4,7 @@
 
 | Tool | Where |
 |------|-------|
-| Claude Sonnet 4.6 (via Antigravity IDE) | Architecture, code generation, test writing, DECISIONS.md |
+| Antigravity IDE | Architecture, code generation, test writing, DECISIONS.md |
 
 ---
 

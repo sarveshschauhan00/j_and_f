@@ -81,7 +81,7 @@ project; names come from the source model and may repeat across sources.
 ## ANSWER DRAFTED
 
 ```
-The knowledge base does not cover any fire rating requirement for these panels. None of the provided documents mention fire rating criteria or required fire resistance values. [02_project_spec_rev_B.md] [03_customer_amendment_CA07.md] [13_lifting_note.md] [12_naming_convention.md]
+The knowledge base does not cover any fire rating requirement for these panels. None of the provided documents mention fire rating criteria or required fire resistance classes. [02_project_spec_rev_B.md] [03_customer_amendment_CA07.md] [12_naming_convention.md] [13_lifting_note.md]
 ```
 
 ## VERIFY

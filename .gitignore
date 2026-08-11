@@ -30,7 +30,6 @@ Thumbs.db
 *.swo
 
 # Knowledge base zip (keep the dataset JSON, exclude the zip if needed)
-# bt_eval_knowledge_base*.zip   ← un-comment if you want to exclude it
 
 # Generated outputs (committed intentionally for one full run)
 # outputs/   ← keep outputs committed per submission spec

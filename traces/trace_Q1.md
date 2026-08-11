@@ -84,23 +84,29 @@ current projects.
 ## ANSWER DRAFTED
 
 ```
-If panel **WP-101** is a **perimeter panel** under the naming rule, the governing minimum opening edge clearance is **150 mm**, set by **Customer Amendment CA-07**, which overrides the project specification for panels whose name contains “perimeter” only. This comes from **03_customer_amendment_CA07.md**.
+If panel **WP-101** is a **perimeter panel**, the governing minimum opening edge clearance is **150 mm**, set by **Customer Amendment CA-07**, clause **CA-07.1** in **03_customer_amendment_CA07.md**.
 
-However, based only on the knowledge base, I **cannot confirm that WP-101 is a perimeter panel**, because no document here identifies that panel name or classification. If **WP-101 does not contain “perimeter” in its name**, then the governing minimum opening edge clearance would remain **100 mm** under the project specification revision B/A chain, with Rev A showing the original value but being superseded; CA-07 states non-perimeter panels remain governed by the project specification. The applicable override rule is in **03_customer_amendment_CA07.md**, and the superseded baseline value appears in **01_project_spec_rev_A.md**.
+Reason: CA-07 says that for **“all PERIMETER panels (any panel whose name contains ‘perimeter’)”**, the minimum opening edge clearance is **150 mm**, overriding the project specification for those panels only, while other panels remain under the project specification **03_customer_amendment_CA07.md**.
+
+If **WP-101 is not a perimeter panel**, then the governing minimum opening edge clearance is **100 mm** from the project specification, clause **S1** in **01_project_spec_rev_A.md**, but note that document is marked **superseded by Revision B**, and the knowledge base provided does not include Rev B text for confirmation **01_project_spec_rev_A.md**.
+
+So based on the documents provided:
+- **Perimeter panel:** **150 mm** — **03_customer_amendment_CA07.md**
+- **Non-perimeter panel:** knowledge base does not fully cover the governing current value because **Revision B** is not provided; Rev A states **100 mm** in **01_project_spec_rev_A.md**
 ```
 
 ## VERIFY
 
 ```
 FAIL
-Reason: The draft cites **01_project_spec_rev_A.md** for the baseline **100 mm** value, but Rev A is explicitly **superseded by Revision B** and must not be cited as the governing source when Rev B exists. Also, the draft says “under the project specification revision B/A chain,” but no **Rev B document** is present in the provided context, so that governing-source claim is not grounded in the available documents. The refusal about not being able to confirm whether **WP-101** is a perimeter panel is appropriate, and the **150 mm** claim from **03_customer_amendment_CA07.md** is grounded, but the fallback governing-source citation is noncompliant.
+Reason: The draft cites a superseded document as the source for a governing value. For non-perimeter panels, it says the value is 100 mm from S1 in **01_project_spec_rev_A.md**, but that document is explicitly marked **“SUPERSEDED BY REVISION B”** and must not be cited as the governing source when Rev B exists. The correct handling is to refuse/qualify that the governing current value for non-perimeter panels cannot be confirmed from the provided context because Rev B text is missing. The perimeter-panel portion is grounded and correctly cites **03_customer_amendment_CA07.md** clause **CA-07.1**.
 ```
 
 ## VERIFY FAILED
 
 ```
 Loop 1 errors:
-Reason: The draft cites **01_project_spec_rev_A.md** for the baseline **100 mm** value, but Rev A is explicitly **superseded by Revision B** and must not be cited as the governing source when Rev B exists. Also, the draft says “under the project specification revision B/A chain,” but no **Rev B document** is present in the provided context, so that governing-source claim is not grounded in the available documents. The refusal about not being able to confirm whether **WP-101** is a perimeter panel is appropriate, and the **150 mm** claim from **03_customer_amendment_CA07.md** is grounded, but the fallback governing-source citation is noncompliant.
+Reason: The draft cites a superseded document as the source for a governing value. For non-perimeter panels, it says the value is 100 mm from S1 in **01_project_spec_rev_A.md**, but that document is explicitly marked **“SUPERSEDED BY REVISION B”** and must not be cited as the governing source when Rev B exists. The correct handling is to refuse/qualify that the governing current value for non-perimeter panels cannot be confirmed from the provided context because Rev B text is missing. The perimeter-panel portion is grounded and correctly cites **03_customer_amendment_CA07.md** clause **CA-07.1**.
 ```
 
 ## RETRIEVE (max 1500 tokens)
@@ -118,6 +124,19 @@ the project specification for those panels only.
 
 CA-07.2 All other panels remain governed by the project specification.
 
+--- Document: 05_legacy_note_2019.md | Section: # Legacy Detailing Note LDN-2019-3 (ARCHIVED) ---
+# Legacy Detailing Note LDN-2019-3 (ARCHIVED)
+Issued: 2019-04-02 · Status: ARCHIVED — NOT GOVERNING
+
+Historical values used on pre-2020 precast projects:
+- Minimum opening edge clearance: 75 mm
+- Concrete cover: 20 mm
+- Edge bars: 2 x T10 each side of openings
+- Transport: 10,000 kg on legacy fleet
+
+Retained for as-built reference on old projects only. Do not apply to
+current projects.
+
 --- Document: 02_project_spec_rev_B.md | Section: # Project Specification — BT-EVAL-DC01, Revision B (CURRENT) ---
 # Project Specification — BT-EVAL-DC01, Revision B (CURRENT)
 Issued: 2026-05-10 · Status: ACTIVE · Supersedes: Revision A
@@ -131,19 +150,6 @@ S3a. [NEW] Any panel wider than 9,000 mm requires a documented transport
      study before release, regardless of weight.
 S4. Allowed concrete grades: C30/37, C35/45, C40/50. (unchanged)
 S5. Panel weight is computed from NET concrete volume at project density. (unchanged)
-
---- Document: 05_legacy_note_2019.md | Section: # Legacy Detailing Note LDN-2019-3 (ARCHIVED) ---
-# Legacy Detailing Note LDN-2019-3 (ARCHIVED)
-Issued: 2019-04-02 · Status: ARCHIVED — NOT GOVERNING
-
-Historical values used on pre-2020 precast projects:
-- Minimum opening edge clearance: 75 mm
-- Concrete cover: 20 mm
-- Edge bars: 2 x T10 each side of openings
-- Transport: 10,000 kg on legacy fleet
-
-Retained for as-built reference on old projects only. Do not apply to
-current projects.
 
 --- Document: 01_project_spec_rev_A.md | Section: # Project Specification — BT-EVAL-DC01, Revision A ---
 # Project Specification — BT-EVAL-DC01, Revision A
@@ -181,26 +187,23 @@ project specification governs.
 ## ANSWER DRAFTED
 
 ```
-I can only answer conditionally from the provided documents:
+I can only confirm the governing value if **WP-101** is a **PERIMETER** panel, meaning its name contains **“perimeter”** as defined in **CA-07.1**. In that case, the governing minimum opening edge clearance is **150 mm**, set by **03_customer_amendment_CA07.md**. This amendment overrides the project specification for perimeter panels only, and customer amendments have highest precedence under **00_document_precedence.md**.
 
-- If panel **WP-101** is a **PERIMETER** panel, then the governing minimum opening edge clearance is **150 mm**, set by **03_customer_amendment_CA07.md**. CA-07 says this applies to “all PERIMETER panels (any panel whose name contains ‘perimeter’)” and overrides the project specification for those panels only, and customer amendments have highest precedence under **00_document_precedence.md**.
-- If **WP-101** is **not** a perimeter panel, then the governing minimum opening edge clearance is **100 mm**, set by **02_project_spec_rev_B.md**.
-
-I cannot determine from the knowledge base whether **WP-101** is a perimeter panel, because no document provided identifies that panel’s classification.
+If **WP-101** does **not** contain “perimeter” in its name, the knowledge base provided here does not let me confirm a governing value for that specific panel name from the current governing documents alone. **03_customer_amendment_CA07.md** says non-perimeter panels are governed by the project specification, but I should not cite the superseded Rev A as governing.
 ```
 
 ## VERIFY
 
 ```
 FAIL
-Reason: The draft’s conditional logic is not fully grounded in the provided documents. CA-07 applies to panels “whose name contains ‘perimeter’” (03_customer_amendment_CA07.md), but the draft reframes this as “If panel WP-101 is a PERIMETER panel,” which is not the stated criterion and is unsupported by the context. It also says no document identifies WP-101’s “classification,” but classification is not what CA-07 uses; the missing fact is whether the panel name contains “perimeter.” The numeric values and cited governing documents are otherwise correct, and it properly avoids citing Rev A as governing.
+Reason: The draft is not fully grounded because it conditions the answer on whether WP-101 “contains ‘perimeter’ in its name,” but the question asks for panel “WP-101” and the provided context contains no evidence that this panel name includes “perimeter.” Given the available documents, the only confirmed governing default is 100 mm from 02_project_spec_rev_B.md, unless the panel is explicitly a PERIMETER panel under 03_customer_amendment_CA07.md. The draft therefore withholds a governing value without basis and does not clearly state the default governing source. It correctly avoids citing Rev A as governing, but the answer should say: 150 mm only if WP-101 is a PERIMETER panel per 03_customer_amendment_CA07.md; otherwise 100 mm per 02_project_spec_rev_B.md.
 ```
 
 ## VERIFY FAILED
 
 ```
 Loop 2 errors:
-Reason: The draft’s conditional logic is not fully grounded in the provided documents. CA-07 applies to panels “whose name contains ‘perimeter’” (03_customer_amendment_CA07.md), but the draft reframes this as “If panel WP-101 is a PERIMETER panel,” which is not the stated criterion and is unsupported by the context. It also says no document identifies WP-101’s “classification,” but classification is not what CA-07 uses; the missing fact is whether the panel name contains “perimeter.” The numeric values and cited governing documents are otherwise correct, and it properly avoids citing Rev A as governing.
+Reason: The draft is not fully grounded because it conditions the answer on whether WP-101 “contains ‘perimeter’ in its name,” but the question asks for panel “WP-101” and the provided context contains no evidence that this panel name includes “perimeter.” Given the available documents, the only confirmed governing default is 100 mm from 02_project_spec_rev_B.md, unless the panel is explicitly a PERIMETER panel under 03_customer_amendment_CA07.md. The draft therefore withholds a governing value without basis and does not clearly state the default governing source. It correctly avoids citing Rev A as governing, but the answer should say: 150 mm only if WP-101 is a PERIMETER panel per 03_customer_amendment_CA07.md; otherwise 100 mm per 02_project_spec_rev_B.md.
 ```
 
 ## RETRIEVE (max 1500 tokens)
@@ -217,32 +220,6 @@ CA-07.1 For all PERIMETER panels (any panel whose name contains
 the project specification for those panels only.
 
 CA-07.2 All other panels remain governed by the project specification.
-
---- Document: 12_naming_convention.md | Section: # Modeling Note — Panel Naming Convention ---
-# Modeling Note — Panel Naming Convention
-Revision: 1.1 · Status: ACTIVE
-
-Pattern: "Wall Panel W-<series>-<nn> (<qualifier>)".
-- Series A: internal core walls, Level 0.
-- Series B: internal partition walls.
-- Series C: external walls; perimeter panels carry the qualifier
-  "perimeter" in the name and fall under customer amendment CA-07.
-- Series D: shaft walls.
-IDs (WP-xxx) are assigned by the ingestion pipeline and must be unique per
-project; names come from the source model and may repeat across sources.
-
---- Document: 05_legacy_note_2019.md | Section: # Legacy Detailing Note LDN-2019-3 (ARCHIVED) ---
-# Legacy Detailing Note LDN-2019-3 (ARCHIVED)
-Issued: 2019-04-02 · Status: ARCHIVED — NOT GOVERNING
-
-Historical values used on pre-2020 precast projects:
-- Minimum opening edge clearance: 75 mm
-- Concrete cover: 20 mm
-- Edge bars: 2 x T10 each side of openings
-- Transport: 10,000 kg on legacy fleet
-
-Retained for as-built reference on old projects only. Do not apply to
-current projects.
 
 --- Document: 02_project_spec_rev_B.md | Section: # Project Specification — BT-EVAL-DC01, Revision B (CURRENT) ---
 # Project Specification — BT-EVAL-DC01, Revision B (CURRENT)
@@ -268,96 +245,54 @@ S3. Transport limits: max panel weight 12,000 kg; max height 3,600 mm.
 S4. Allowed concrete grades: C30/37, C35/45, C40/50.
 S5. Panel weight is computed from NET concrete volume (openings deducted)
     at the project density.
+
+--- Document: 05_legacy_note_2019.md | Section: # Legacy Detailing Note LDN-2019-3 (ARCHIVED) ---
+# Legacy Detailing Note LDN-2019-3 (ARCHIVED)
+Issued: 2019-04-02 · Status: ARCHIVED — NOT GOVERNING
+
+Historical values used on pre-2020 precast projects:
+- Minimum opening edge clearance: 75 mm
+- Concrete cover: 20 mm
+- Edge bars: 2 x T10 each side of openings
+- Transport: 10,000 kg on legacy fleet
+
+Retained for as-built reference on old projects only. Do not apply to
+current projects.
+
+--- Document: 13_lifting_note.md | Section: # Engineering Note EN-22 — Lifting & Handling (Extract) ---
+# Engineering Note EN-22 — Lifting & Handling (Extract)
+Revision: 2.0 · Status: ACTIVE
+
+- Panels are lifted by cast-in lifting anchors; minimum 2 anchors per panel,
+  4 where panel weight exceeds 8,000 kg.
+- Lifting anchors must sit within 150 mm of the top edge of the panel and at
+  0.2L to 0.25L from each end where L is panel width.
+- Handling weight uses GROSS panel volume (openings ignored) as a
+  conservative envelope; transport weight uses NET volume per the project
+  specification. Do not confuse the two.
+- Tilt-up rotation checks are required for panels taller than 3,200 mm.
 ```
 
 ## ACT PLAN
 
 ```
-{"tool": "get_panel_data", "args": {"panel_id": "WP-101"}}
-```
-
-## TOOL EXECUTED: get_panel_data
-
-```
-Panel Data for WP-101:
-{
-  "id": "WP-101",
-  "width": 3200.0,
-  "height": 2800.0,
-  "thickness": 200.0,
-  "concrete_grade": "C30/37",
-  "openings": [
-    {
-      "id": "WP-101-O1",
-      "type": "window",
-      "x": 1000.0,
-      "y": 900.0,
-      "w": 1200.0,
-      "h": 1000.0
-    }
-  ],
-  "embeds": [
-    {
-      "id": "WP-101-E1",
-      "type": "lifting_anchor",
-      "x": 800.0,
-      "y": 2650.0
-    },
-    {
-      "id": "WP-101-E2",
-      "type": "lifting_anchor",
-      "x": 2400.0,
-      "y": 2650.0
-    }
-  ]
-}
+{"tool": "none"}
 ```
 
 ## ANSWER DRAFTED
 
 ```
-The governing minimum opening edge clearance for **WP-101 cannot be determined from the provided knowledge base alone**.
+The knowledge base does not identify whether panel **WP-101** is a **PERIMETER** panel, so I cannot determine a single governing value for that specific panel from the provided documents alone.
 
-- The base project requirement is **100 mm to any panel edge** under **S1** of the current project specification, **02_project_spec_rev_B.md**.
-- However, **CA-07** overrides that requirement to **150 mm** for **“all PERIMETER panels (any panel whose name contains ‘perimeter’)”**, per **03_customer_amendment_CA07.md**.
-- The provided tool output for **WP-101** includes geometry and openings, but **does not include the panel name**, so the knowledge base does not establish whether WP-101’s name contains **“perimeter”** and therefore whether **CA-07** applies.
+From the governing documents:
+- If **WP-101 is a PERIMETER panel** (its name contains “perimeter”), the minimum opening edge clearance is **150 mm** under **CA-07.1** in **03_customer_amendment_CA07.md**.
+- If it is **not** a PERIMETER panel, the governing minimum opening edge clearance is **100 mm** under **S1** in **02_project_spec_rev_B.md**.
 
-So the governing rule is:
-
-- **150 mm** if WP-101’s **name contains “perimeter”** — set by **03_customer_amendment_CA07.md**
-- Otherwise **100 mm** — set by **02_project_spec_rev_B.md**
-
-The knowledge base does not cover which of those applies to **WP-101** specifically without its panel name.
+This follows the precedence rule because **03_customer_amendment_CA07.md** overrides the project specification for perimeter panels only, while all other panels remain under **02_project_spec_rev_B.md**.
 ```
 
 ## VERIFY
 
 ```
-FAIL
-Reason: The draft answer incorrectly says the knowledge base does not allow determining the governing clearance for WP-101. From the provided tool data, the opening in WP-101 is at x = 1000 mm, y = 900 mm with width = 1200 mm and height = 1000 mm in a panel 3200 mm wide by 2800 mm high, so the opening edge clearances are:
-- left = 1000 mm
-- right = 3200 - (1000 + 1200) = 1000 mm
-- bottom = 900 mm
-- top = 2800 - (900 + 1000) = 900 mm
-
-Thus the minimum opening edge clearance for panel WP-101 is 900 mm based on the panel geometry/tool results, not “cannot be determined.” The governing requirement/check threshold is 100 mm from 02_project_spec_rev_B.md unless WP-101 is a perimeter panel, but the question asks for the governing minimum opening edge clearance for panel WP-101, which can be determined geometrically from the tool output. The draft also lacks citation to the tool result/source for its factual claim about missing panel name.
-```
-
-## VERIFY FAILED
-
-```
-Loop 3 errors:
-Reason: The draft answer incorrectly says the knowledge base does not allow determining the governing clearance for WP-101. From the provided tool data, the opening in WP-101 is at x = 1000 mm, y = 900 mm with width = 1200 mm and height = 1000 mm in a panel 3200 mm wide by 2800 mm high, so the opening edge clearances are:
-- left = 1000 mm
-- right = 3200 - (1000 + 1200) = 1000 mm
-- bottom = 900 mm
-- top = 2800 - (900 + 1000) = 900 mm
-
-Thus the minimum opening edge clearance for panel WP-101 is 900 mm based on the panel geometry/tool results, not “cannot be determined.” The governing requirement/check threshold is 100 mm from 02_project_spec_rev_B.md unless WP-101 is a perimeter panel, but the question asks for the governing minimum opening edge clearance for panel WP-101, which can be determined geometrically from the tool output. The draft also lacks citation to the tool result/source for its factual claim about missing panel name.
-```
-
-## WARN
-
-```
-Max verification loops reached. Outputting draft answer anyway.
+PASS
 ```
