@@ -85,7 +85,7 @@ current projects.
 ## ACT PLAN
 
 ```
-{"tool": "get_panel_data", "args": {"panel_id": "WP-101"}}
+[{"tool":"get_panel_data","args":{"panel_id":"WP-101"}}]
 ```
 
 ## TOOL EXECUTED: get_panel_data
@@ -94,6 +94,7 @@ current projects.
 Panel Data for WP-101:
 {
   "id": "WP-101",
+  "name": "Wall Panel W-A-01",
   "width": 3200.0,
   "height": 2800.0,
   "thickness": 200.0,
@@ -128,18 +129,20 @@ Panel Data for WP-101:
 ## ANSWER DRAFTED
 
 ```
-Each vertical edge bar runs the **clear opening height plus 40d anchorage at each end** per EB1 in **04_standard_edge_bars.md**.
+Each vertical edge bar at WP-101’s window is **1960 mm** long.
 
-For WP-101’s window:
-- Clear opening height = **1000 mm** from the tool output
-- Bar size = **T12** per EB1 in **04_standard_edge_bars.md**
-- 40d for T12 = **480 mm** each end per **09_glossary_bbs.md**
+Calculation:
+- Edge bars run the **clear opening dimension plus anchorage of 40d at each end** for each opening side [04_standard_edge_bars.md].
+- For a **vertical** edge bar at a window, use the opening **height** = **1000 mm** from the tool output.
+- Edge bars are **T12** [04_standard_edge_bars.md], and **40d for T12 = 480 mm** [09_glossary_bbs.md].
 
-So each vertical edge bar length is:
+So:
+- **1000 + 480 + 480 = 1960 mm**
 
-**1000 + 480 + 480 = 1960 mm**
-
-Answer: **1960 mm each**. Sources: **04_standard_edge_bars.md**, **09_glossary_bbs.md**.
+Sources:
+- Edge-bar rule and bar size: [04_standard_edge_bars.md]
+- 40d value for T12: [09_glossary_bbs.md]
+- WP-101 opening height 1000 mm: tool output (`get_panel_data`)
 ```
 
 ## VERIFY

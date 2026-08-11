@@ -11,15 +11,15 @@
     },
     {
       "step": "ACT PLAN",
-      "content": "{\"tool\": \"get_panel_data\", \"args\": {\"panel_id\": \"WP-101\"}}"
+      "content": "[{\"tool\":\"get_panel_data\",\"args\":{\"panel_id\":\"WP-101\"}}]"
     },
     {
       "step": "TOOL EXECUTED: get_panel_data",
-      "content": "Panel Data for WP-101:\n{\n  \"id\": \"WP-101\",\n  \"width\": 3200.0,\n  \"height\": 2800.0,\n  \"thickness\": 200.0,\n  \"concrete_grade\": \"C30/37\",\n  \"openings\": [\n    {\n      \"id\": \"WP-101-O1\",\n      \"type\": \"window\",\n      \"x\": 1000.0,\n      \"y\": 900.0,\n      \"w\": 1200.0,\n      \"h\": 1000.0\n    }\n  ],\n  \"embeds\": [\n    {\n      \"id\": \"WP-101-E1\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 800.0,\n      \"y\": 2650.0\n    },\n    {\n      \"id\": \"WP-101-E2\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 2400.0,\n      \"y\": 2650.0\n    }\n  ]\n}"
+      "content": "Panel Data for WP-101:\n{\n  \"id\": \"WP-101\",\n  \"name\": \"Wall Panel W-A-01\",\n  \"width\": 3200.0,\n  \"height\": 2800.0,\n  \"thickness\": 200.0,\n  \"concrete_grade\": \"C30/37\",\n  \"openings\": [\n    {\n      \"id\": \"WP-101-O1\",\n      \"type\": \"window\",\n      \"x\": 1000.0,\n      \"y\": 900.0,\n      \"w\": 1200.0,\n      \"h\": 1000.0\n    }\n  ],\n  \"embeds\": [\n    {\n      \"id\": \"WP-101-E1\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 800.0,\n      \"y\": 2650.0\n    },\n    {\n      \"id\": \"WP-101-E2\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 2400.0,\n      \"y\": 2650.0\n    }\n  ]\n}"
     },
     {
       "step": "ANSWER DRAFTED",
-      "content": "Each vertical edge bar runs the **clear opening height plus 40d anchorage at each end** per EB1 in **04_standard_edge_bars.md**.\n\nFor WP-101\u2019s window:\n- Clear opening height = **1000 mm** from the tool output\n- Bar size = **T12** per EB1 in **04_standard_edge_bars.md**\n- 40d for T12 = **480 mm** each end per **09_glossary_bbs.md**\n\nSo each vertical edge bar length is:\n\n**1000 + 480 + 480 = 1960 mm**\n\nAnswer: **1960 mm each**. Sources: **04_standard_edge_bars.md**, **09_glossary_bbs.md**."
+      "content": "Each vertical edge bar at WP-101\u2019s window is **1960 mm** long.\n\nCalculation:\n- Edge bars run the **clear opening dimension plus anchorage of 40d at each end** for each opening side [04_standard_edge_bars.md].\n- For a **vertical** edge bar at a window, use the opening **height** = **1000 mm** from the tool output.\n- Edge bars are **T12** [04_standard_edge_bars.md], and **40d for T12 = 480 mm** [09_glossary_bbs.md].\n\nSo:\n- **1000 + 480 + 480 = 1960 mm**\n\nSources:\n- Edge-bar rule and bar size: [04_standard_edge_bars.md]\n- 40d value for T12: [09_glossary_bbs.md]\n- WP-101 opening height 1000 mm: tool output (`get_panel_data`)"
     },
     {
       "step": "VERIFY",

@@ -11,11 +11,11 @@
     },
     {
       "step": "ACT PLAN",
-      "content": "{\"tool\": \"none\"}"
+      "content": "[{\"tool\": \"none\"}]"
     },
     {
       "step": "ANSWER DRAFTED",
-      "content": "The reinforcement cover is **30 mm on all faces** per the current project specification, Revision B: \u201cConcrete cover to reinforcement: 30 mm all faces.\u201d [02_project_spec_rev_B.md]\n\nCA-07 changes opening edge clearance for perimeter panels only; it does **not** change reinforcement cover. [03_customer_amendment_CA07.md]"
+      "content": "The applicable reinforcement cover is **30 mm on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]\n\nCA-07 only overrides opening edge clearance for perimeter panels; it does **not** change reinforcement cover. [03_customer_amendment_CA07.md] [02_project_spec_rev_B.md]"
     },
     {
       "step": "VERIFY",

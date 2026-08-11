@@ -75,15 +75,15 @@ engineering lead. Do not auto-map.
 ## ACT PLAN
 
 ```
-{"tool": "none"}
+[{"tool":"none"}]
 ```
 
 ## ANSWER DRAFTED
 
 ```
-The applicable concrete cover is **30 mm on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]
+The governing requirement is **30 mm concrete cover to reinforcement on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]
 
-Revision A listed **25 mm**, but it is superseded by Revision B and therefore does not govern. [01_project_spec_rev_A.md][02_project_spec_rev_B.md]
+Revision A listed **25 mm**, but it is superseded and not governing. [01_project_spec_rev_A.md]
 ```
 
 ## VERIFY

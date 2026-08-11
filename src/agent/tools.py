@@ -104,7 +104,7 @@ def clearance_check(panel_id: str, min_clearance_mm: float) -> str:
     return "\n".join(report)
 
 def get_panel_data(panel_id: str) -> str:
-    """Tool: Gets the raw dimensions and openings data for a specific panel."""
+    """Tool: Gets the raw dimensions, name, and openings data for a specific panel."""
     panel = _get_panel(panel_id)
     if not panel:
         return f"Error: Panel {panel_id} not found."
@@ -112,6 +112,7 @@ def get_panel_data(panel_id: str) -> str:
     # We return a simplified JSON string representation of the panel data
     data = {
         "id": panel.id,
+        "name": panel.name,
         "width": panel.width,
         "height": panel.height,
         "thickness": panel.thickness,
@@ -122,10 +123,40 @@ def get_panel_data(panel_id: str) -> str:
     import json
     return f"Panel Data for {panel_id}:\n{json.dumps(data, indent=2)}"
 
+def list_all_panels() -> str:
+    """Tool: Lists all panel IDs and their names from the dataset."""
+    _, panels = _load_data()
+    lines = []
+    for p in panels:
+        lines.append(f"{p.id} — {p.name} (status: {p.status})")
+    return "All panels in dataset:\n" + "\n".join(lines)
+
+def check_all_clearances(min_clearance_mm: float) -> str:
+    """Tool: Checks ALL panels in the dataset against a minimum clearance."""
+    _, panels = _load_data()
+    violations = []
+    for panel in panels:
+        if panel.status == "rejected":
+            continue
+        W, H = panel.width, panel.height
+        for o in panel.openings:
+            clears = opening_clearances(W, H, o.x, o.y, o.w, o.h)
+            for edge, clearance in clears.items():
+                if clearance < min_clearance_mm:
+                    violations.append(
+                        f"Panel {panel.id} (name: {panel.name}), Opening {o.id}: "
+                        f"{edge} edge clearance = {clearance:.1f} mm (fails {min_clearance_mm} mm minimum)"
+                    )
+    if not violations:
+        return f"All panels meet the {min_clearance_mm} mm minimum clearance."
+    return f"Clearance violations (min {min_clearance_mm} mm):\n" + "\n".join(violations)
+
 def get_allowed_tools() -> dict:
     return {
         "get_panel_data": get_panel_data,
+        "list_all_panels": list_all_panels,
         "validate_panels": validate_panels,
         "quantities": quantities,
-        "clearance_check": clearance_check
+        "clearance_check": clearance_check,
+        "check_all_clearances": check_all_clearances,
     }

@@ -66,6 +66,8 @@ class AgentGraph:
         self.logger = TraceLogger()
         
         self.state = {}
+        # Conversation history for anaphora resolution across questions
+        self.conversation_history: List[dict] = []
 
     def run(self, question_id: str, user_question: str) -> str:
         self.logger.start_trace(question_id)
@@ -88,7 +90,7 @@ class AgentGraph:
             # Node: Retrieve
             self._node_retrieve()
             
-            # Node: Act
+            # Node: Act (may call multiple tools)
             self._node_act()
             
             # Node: Answer
@@ -104,8 +106,23 @@ class AgentGraph:
 
         if self.state["verify_loops"] >= 3:
             self.logger.log("WARN", "Max verification loops reached. Outputting draft answer anyway.")
+        
+        # Record in conversation history for anaphora resolution
+        self.conversation_history.append({
+            "question": user_question,
+            "answer_summary": self.state["draft_answer"][:200]
+        })
             
         return self.state["draft_answer"]
+
+    def _get_conversation_context(self) -> str:
+        """Build a short summary of prior questions for anaphora resolution."""
+        if not self.conversation_history:
+            return ""
+        parts = ["Previous questions in this session (for resolving pronouns like 'And for...'):\n"]
+        for i, entry in enumerate(self.conversation_history[-3:], 1):
+            parts.append(f"Q{i}: {entry['question']}")
+        return "\n".join(parts)
 
     def _node_plan(self):
         """Extract decisions for memory and decide if we need tools/docs."""
@@ -149,39 +166,60 @@ Otherwise, output exactly:
             return
 
         memory_ctx = self.memory.get_context()
+        conv_ctx = self._get_conversation_context()
         
         prompt = f"""
 Given the question and documents, do you need to run tools?
+
+IMPORTANT: These tools operate on the ACTUAL PANEL DATASET (bt_eval_dataset_panels.json), NOT on the knowledge base documents.
+They can look up any panel's dimensions, name, openings, and run computations on real data.
+
 Available Tools:
-1. get_panel_data(panel_id: str)
-2. validate_panels(panel_ids: list of str)
-3. quantities(panel_id: str, union_overlapping: bool)
-4. clearance_check(panel_id: str, min_clearance_mm: float)
+1. get_panel_data(panel_id: str) — Returns the panel's ID, NAME, dimensions, openings, and embeds. Use this to check if a panel is a "perimeter" panel (look for "perimeter" in the name).
+2. list_all_panels() — Lists ALL panel IDs and their names from the dataset. Use when you need to find which panels exist or check panel names.
+3. validate_panels(panel_ids: list of str) — Returns validation defects for specific panels.
+4. quantities(panel_id: str, union_overlapping: bool) — Computes gross area, net area, volume, weight for a panel.
+5. clearance_check(panel_id: str, min_clearance_mm: float) — Checks if a specific panel's openings meet a minimum edge clearance.
+6. check_all_clearances(min_clearance_mm: float) — Checks ALL panels in the dataset against a minimum clearance. Use when asked "which panels violate clearance".
 
 {memory_ctx}
+
+{conv_ctx}
 
 Question: {self.state['question']}
 Documents:
 {self.state['retrieved_context']}
 
-If you need a tool, output valid JSON:
-{{"tool": "tool_name", "args": {{"arg1": "val1"}}}}
+You may call MULTIPLE tools in sequence. Output a JSON array of tool calls:
+[{{"tool": "tool_name", "args": {{"arg1": "val1"}}}}, ...]
 
-If no tool needed, output:
-{{"tool": "none"}}
+If no tool is needed, output:
+[{{"tool": "none"}}]
 """
         response = self.llm.generate([{"role": "user", "content": prompt}])
         self.logger.log("ACT PLAN", response)
         
         try:
-            calls = re.findall(r'\{.*\}', response, re.DOTALL)
-            if calls:
-                data = json.loads(calls[0])
-                if data.get("tool") in self.tools:
-                    tool_func = self.tools[data["tool"]]
-                    result = tool_func(**data["args"])
-                    self.state["tool_results"].append(f"Tool {data['tool']} returned:\n{result}")
-                    self.logger.log(f"TOOL EXECUTED: {data['tool']}", result)
+            # Try to parse as JSON array
+            match = re.search(r'\[.*\]', response, re.DOTALL)
+            if match:
+                calls = json.loads(match.group())
+            else:
+                # Fallback: try single object
+                match = re.search(r'\{.*\}', response, re.DOTALL)
+                if match:
+                    calls = [json.loads(match.group())]
+                else:
+                    calls = []
+            
+            for call in calls:
+                tool_name = call.get("tool")
+                if tool_name and tool_name != "none" and tool_name in self.tools:
+                    tool_func = self.tools[tool_name]
+                    args = call.get("args", {})
+                    result = tool_func(**args)
+                    self.state["tool_results"].append(f"Tool {tool_name} returned:\n{result}")
+                    self.logger.log(f"TOOL EXECUTED: {tool_name}", result)
         except Exception as e:
             self.logger.log("TOOL ERROR", str(e))
 
@@ -191,6 +229,7 @@ If no tool needed, output:
             return
 
         memory_ctx = self.memory.get_context()
+        conv_ctx = self._get_conversation_context()
         tool_ctx = "\n\n".join(self.state["tool_results"])
         
         prompt = f"""
@@ -200,8 +239,11 @@ Rules:
 2. If the answer is not in the documents, refuse and state the knowledge base does not cover this. DO NOT invent answers.
 3. Highest precedence documents govern (e.g. CA-07 over Project Spec, Rev B over Rev A).
 4. If a tool was used, incorporate its exact output.
+5. If the question refers to a previous question (e.g. "And for..." or "the same..."), use the conversation history below to resolve what is being asked about.
 
 {memory_ctx}
+
+{conv_ctx}
 
 Documents:
 {self.state['retrieved_context']}

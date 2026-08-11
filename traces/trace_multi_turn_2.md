@@ -76,15 +76,15 @@ CA-07.2 All other panels remain governed by the project specification.
 ## ACT PLAN
 
 ```
-{"tool": "none"}
+[{"tool": "none"}]
 ```
 
 ## ANSWER DRAFTED
 
 ```
-The reinforcement cover is **30 mm on all faces** per the current project specification, Revision B: “Concrete cover to reinforcement: 30 mm all faces.” [02_project_spec_rev_B.md]
+The applicable reinforcement cover is **30 mm on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]
 
-CA-07 changes opening edge clearance for perimeter panels only; it does **not** change reinforcement cover. [03_customer_amendment_CA07.md]
+CA-07 only overrides opening edge clearance for perimeter panels; it does **not** change reinforcement cover. [03_customer_amendment_CA07.md] [02_project_spec_rev_B.md]
 ```
 
 ## VERIFY

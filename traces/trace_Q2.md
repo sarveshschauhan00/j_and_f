@@ -72,20 +72,63 @@ CA-07.2 All other panels remain governed by the project specification.
 ## ACT PLAN
 
 ```
-{"tool": "none"}
+[{"tool":"get_panel_data","args":{"panel_id":"WP-109"}}]
+```
+
+## TOOL EXECUTED: get_panel_data
+
+```
+Panel Data for WP-109:
+{
+  "id": "WP-109",
+  "name": "Wall Panel W-C-03 (perimeter mega-panel)",
+  "width": 12500.0,
+  "height": 3500.0,
+  "thickness": 250.0,
+  "concrete_grade": "C40/50",
+  "openings": [
+    {
+      "id": "WP-109-O1",
+      "type": "door",
+      "x": 2000.0,
+      "y": 150.0,
+      "w": 1200.0,
+      "h": 2400.0
+    },
+    {
+      "id": "WP-109-O2",
+      "type": "window",
+      "x": 6000.0,
+      "y": 1200.0,
+      "w": 1800.0,
+      "h": 1200.0
+    }
+  ],
+  "embeds": [
+    {
+      "id": "WP-109-E1",
+      "type": "lifting_anchor",
+      "x": 2000.0,
+      "y": 3350.0
+    },
+    {
+      "id": "WP-109-E2",
+      "type": "lifting_anchor",
+      "x": 10500.0,
+      "y": 3350.0
+    }
+  ]
+}
 ```
 
 ## ANSWER DRAFTED
 
 ```
-I can’t determine whether **WP-109** is a perimeter panel or what rule applies to it from the provided documents alone.
+For **WP-109**, the governing minimum opening edge clearance is **150 mm** under **Customer Amendment CA-07**, because its name contains **“perimeter”**:  
+- Tool output: `name = "Wall Panel W-C-03 (perimeter mega-panel)"`  
+- CA-07 applies to any panel whose name contains “perimeter” and sets the minimum opening edge clearance to **150 mm**, overriding the project specification for those panels only [03_customer_amendment_CA07.md].
 
-What the knowledge base does say:
-- Panels whose **name contains “perimeter”** are governed by **CA-07** and must use **150 mm minimum opening edge clearance** [03_customer_amendment_CA07.md].
-- **Series C external walls** may carry the qualifier **“perimeter”** in the name, and those fall under **CA-07** [12_naming_convention.md].
-- For **all other panels**, the project specification governs instead [03_customer_amendment_CA07.md].
-
-But the documents provided do **not** identify what **WP-109** is named, whether it includes **“perimeter”**, or its series. So I can’t say which rule applies to WP-109 from this knowledge base.
+So the governing document is **03_customer_amendment_CA07.md**.
 ```
 
 ## VERIFY

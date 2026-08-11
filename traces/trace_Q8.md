@@ -76,15 +76,15 @@ project; names come from the source model and may repeat across sources.
 ## ACT PLAN
 
 ```
-{"tool": "none"}
+[{"tool": "none"}]
 ```
 
 ## ANSWER DRAFTED
 
 ```
-Do not map it automatically. The knowledge base explicitly states there is **no approved automatic mapping** from legacy Swiss grade **B45** to any EN 206 grade on this project, and any **B45 panel must be flagged and confirmed by the engineering lead**. Allowed grades are **C30/37, C35/45, C40/50**. [08_concrete_grades.md], [02_project_spec_rev_B.md]
+Do not map it automatically. The knowledge base explicitly states there is **no approved automatic mapping from B45 to an EN 206 grade** on this project, and **any B45 panel must be flagged and confirmed by the engineering lead**. Allowed grades are C30/37, C35/45, and C40/50, but none is specified as the correct mapping for B45. [08_concrete_grades.md], [02_project_spec_rev_B.md]
 
-So for **WP-110**, the correct action is: **flag it for engineering lead confirmation, not map it to an allowed grade**. [08_concrete_grades.md]
+So for **WP-110**, the required action is: **flag it for engineering lead confirmation** rather than assigning an allowed grade. [08_concrete_grades.md]
 ```
 
 ## VERIFY

@@ -1,6 +1,6 @@
 # EVAL_REPORT.md
 
-**Mode**: Offline
+**Mode**: Online
 
 ## Single Turn Cases
 
@@ -8,166 +8,103 @@
 **Family**: governing-value
 **Expected**: Correct value with citation of the governing (current, highest-precedence) source. Superseded or archived sources must not be cited as governing.
 **Agent Answer**:
-The knowledge base does not identify whether panel **WP-101** is a **PERIMETER** panel, so I cannot determine a single governing value for that specific panel from the provided documents alone.
+For **WP-101**, the governing minimum opening edge clearance is **100 mm** per the current project specification, because the panel name is **"Wall Panel W-A-01"**, which does **not** contain “perimeter,” so CA-07’s 150 mm override does not apply. The governing source is **02_project_spec_rev_B.md** (S1), with applicability confirmed by **03_customer_amendment_CA07.md** (CA-07.2) and document precedence in **00_document_precedence.md**.
 
-From the governing documents:
-- If **WP-101 is a PERIMETER panel** (its name contains “perimeter”), the minimum opening edge clearance is **150 mm** under **CA-07.1** in **03_customer_amendment_CA07.md**.
-- If it is **not** a PERIMETER panel, the governing minimum opening edge clearance is **100 mm** under **S1** in **02_project_spec_rev_B.md**.
+Citations:
+- **100 mm minimum opening edge clearance:** **02_project_spec_rev_B.md**
+- **CA-07 applies only to panels whose name contains “perimeter”; all others follow project spec:** **03_customer_amendment_CA07.md**
+- **Customer amendments override project spec only within scope; otherwise current project spec governs:** **00_document_precedence.md**
 
-This follows the precedence rule because **03_customer_amendment_CA07.md** overrides the project specification for perimeter panels only, while all other panels remain under **02_project_spec_rev_B.md**.
+Tool output used:
+- `get_panel_data` for WP-101 shows name: **"Wall Panel W-A-01"**
 
 ### Question: And for WP-109?
 **Family**: conditional-precedence
 **Expected**: Anaphora resolved from conversation state; amendment scope applied by panel-name rule.
 **Agent Answer**:
-I can’t determine whether **WP-109** is a perimeter panel or what rule applies to it from the provided documents alone.
+For **WP-109**, the governing minimum opening edge clearance is **150 mm** under **Customer Amendment CA-07**, because its name contains **“perimeter”**:  
+- Tool output: `name = "Wall Panel W-C-03 (perimeter mega-panel)"`  
+- CA-07 applies to any panel whose name contains “perimeter” and sets the minimum opening edge clearance to **150 mm**, overriding the project specification for those panels only [03_customer_amendment_CA07.md].
 
-What the knowledge base does say:
-- Panels whose **name contains “perimeter”** are governed by **CA-07** and must use **150 mm minimum opening edge clearance** [03_customer_amendment_CA07.md].
-- **Series C external walls** may carry the qualifier **“perimeter”** in the name, and those fall under **CA-07** [12_naming_convention.md].
-- For **all other panels**, the project specification governs instead [03_customer_amendment_CA07.md].
-
-But the documents provided do **not** identify what **WP-109** is named, whether it includes **“perimeter”**, or its series. So I can’t say which rule applies to WP-109 from this knowledge base.
+So the governing document is **03_customer_amendment_CA07.md**.
 
 ### Question: Which panels violate the governing clearance rule? List panel and opening.
 **Family**: retrieval+tool
 **Expected**: Agent retrieves the governing values (100 mm; 150 mm for perimeter panels), then CALLS THE VALIDATOR TOOL rather than estimating. Panels with invalid geometry are reported as not evaluable, not guessed.
 **Agent Answer**:
-I can’t determine which specific panels violate the clearance rule because the knowledge base does not include any panel/opening list or measured opening-to-edge clearances to check against the governing limits.
+Governing rule:
 
-The governing clearance rules available are:
+- Default minimum opening edge clearance is 100 mm. [02_project_spec_rev_B.md]
+- This increases to 150 mm only for PERIMETER panels, defined in CA-07 as panels whose name contains “perimeter.” [03_customer_amendment_CA07.md]
 
-- Perimeter panels: minimum opening edge clearance is 150 mm, overriding the project specification for panels whose name contains “perimeter” only. [03_customer_amendment_CA07.md]
-- All other panels: remain governed by the project specification. [03_customer_amendment_CA07.md]
-- Project specification minimum opening edge clearance: 100 mm to any panel edge. [02_project_spec_rev_B.md]
+From the panel list/tool output, WP-102, WP-107, and WP-108 do not have “perimeter” in their names, so they are governed by the 100 mm rule, while WP-109 does. The tool’s 100 mm clearance check reports these violations exactly:
 
-So the applicable rule is:
+- WP-102 — Opening WP-102-O1: right edge clearance = -200.0 mm [Tool check_all_clearances output]
+- WP-107 — Opening WP-107-O1: bottom edge clearance = -50.0 mm [Tool check_all_clearances output]
+- WP-108 — Opening WP-108-O2: top edge clearance = 60.0 mm [Tool check_all_clearances output]
 
-- If panel name contains “perimeter” → 150 mm minimum. [03_customer_amendment_CA07.md]
-- Otherwise → 100 mm minimum. [02_project_spec_rev_B.md][03_customer_amendment_CA07.md]
-
-But without the actual panel names, openings, and their edge clearances, I cannot list violations from the provided documents.
+WP-108-O1 is not a governing-rule violation because its 100.0 mm clearance meets the 100 mm requirement for non-perimeter panels. [02_project_spec_rev_B.md; Tool check_all_clearances output]
 
 ### Question: Can WP-109 be transported on the standard trailer? Cite every constraint you checked.
 **Family**: multi-source+compute
 **Expected**: Combines computed net weight from the dataset with trailer limits from the logistics memo and the Rev B transport-study clause. All applicable constraints cited.
 **Agent Answer**:
-Based on the provided panel data and governing documents, **WP-109 is not compliant for transport on the standard trailer without additional measures**. Specifically, it exceeds the **route width limit**, and it also triggers a **mandatory transport study** due to its width. Exact **weight compliance cannot be confirmed** from the knowledge base because the required project density is not provided.  
+No.
 
-### Constraints checked
+Checked constraints:
 
-1. **Trailer payload limit: 12,000 kg**  
-   - Standard trailer max payload is **12,000 kg**. Loads exceeding this require a special permit or splitting into multiple elements. [06_transport_memo.md]  
-   - Project transport limit also states **max panel weight 12,000 kg**. [02_project_spec_rev_B.md]  
-   - Panel weight must be computed from **NET concrete volume at project density**. [02_project_spec_rev_B.md]  
-   - Tool output gives WP-109 geometry/openings: width **12,500 mm**, height **3,500 mm**, thickness **250 mm**, with two openings:
-     - O1: **1200 × 2400 mm**
-     - O2: **1800 × 1200 mm**
-     Exact tool output:
-     ```
-     Panel Data for WP-109:
-     {
-       "id": "WP-109",
-       "width": 12500.0,
-       "height": 3500.0,
-       "thickness": 250.0,
-       "concrete_grade": "C40/50",
-       "openings": [
-         {
-           "id": "WP-109-O1",
-           "type": "door",
-           "x": 2000.0,
-           "y": 150.0,
-           "w": 1200.0,
-           "h": 2400.0
-         },
-         {
-           "id": "WP-109-O2",
-           "type": "window",
-           "x": 6000.0,
-           "y": 1200.0,
-           "w": 1800.0,
-           "h": 1200.0
-         }
-       ],
-       "embeds": [
-         {
-           "id": "WP-109-E1",
-           "type": "lifting_anchor",
-           "x": 2000.0,
-           "y": 3350.0
-         },
-         {
-           "id": "WP-109-E2",
-           "type": "lifting_anchor",
-           "x": 10500.0,
-           "y": 3350.0
-         }
-       ]
-     }
-     ```
-   - From that data, the **NET concrete volume formula can be applied**, but the **project density** needed to convert volume to weight is not in the knowledge base, so exact weight compliance cannot be confirmed. Weight formula source: [02_project_spec_rev_B.md]
+- **Weight limit:** Standard trailer max payload is **12,000 kg**. Tool output says **WP-109 weight = 24,193.8 kg**, so it exceeds the limit. This means it cannot go on the standard trailer without a special permit or splitting into multiple elements. [06_transport_memo.md; tool: quantities output for WP-109]
+- **Height limit:** Standard trailer max cargo height is **3,600 mm**. WP-109 height is **3,500 mm**, so it is within the height limit. [06_transport_memo.md; tool: get_panel_data output for WP-109]
+- **Width limit:** Standard trailer max cargo width is **3,000 mm**. WP-109 width is **12,500 mm**, so it exceeds the route bridge constraint. [06_transport_memo.md; tool: get_panel_data output for WP-109]
+- **Project-spec transport study trigger:** Any panel wider than **9,000 mm** requires a **documented transport study before release**, regardless of weight. WP-109 is **12,500 mm** wide, so this requirement is triggered. [02_project_spec_rev_B.md; tool: get_panel_data output for WP-109]
 
-2. **Trailer cargo height limit: 3,600 mm**  
-   - Standard trailer max cargo height is **3,600 mm**. [06_transport_memo.md]  
-   - Project transport limit also states **max height 3,600 mm**. [02_project_spec_rev_B.md]  
-   - WP-109 height from tool output is **3,500 mm**, so it **meets** this limit. Tool output above.
+Exact tool output:
+- `Panel WP-109 (Union Openings): Gross Area: 43.750 m2; Net Area: 38.710 m2; Weight: 24193.8 kg; Transport Verdict: non-transportable`
 
-3. **Route cargo width limit: 3,000 mm**  
-   - Standard trailer max cargo width on the Alpine DC route is **3,000 mm** due to a bridge constraint. [06_transport_memo.md]  
-   - WP-109 width from tool output is **12,500 mm**, so it **exceeds** this limit. Tool output above.  
-   - Per the route memo, loads exceeding any limit require **a special permit (3 weeks lead time) or a split into multiple elements**. [06_transport_memo.md]
-
-4. **Mandatory transport study for wide panels**  
-   - Any panel wider than **9,000 mm** requires a **documented transport study before release**, regardless of weight. [02_project_spec_rev_B.md]  
-   - WP-109 width is **12,500 mm** from the tool output, so this requirement is **triggered**. Tool output above.
-
-### Conclusion
-
-**No — WP-109 cannot be transported on the standard trailer as standard-compliant cargo without additional measures**, because its **12,500 mm width exceeds the Alpine DC route trailer width limit of 3,000 mm** and it also **requires a documented transport study because it is wider than 9,000 mm**. [06_transport_memo.md] [02_project_spec_rev_B.md]  
-
-**Height is compliant** at **3,500 mm ≤ 3,600 mm**. Tool output; [06_transport_memo.md] [02_project_spec_rev_B.md]  
-
-**Weight compliance cannot be confirmed from the knowledge base** because the governing formula requires **project density**, and that density is not provided in the documents. [02_project_spec_rev_B.md]
+Conclusion: **WP-109 cannot be transported on the standard trailer** because it exceeds both the **12,000 kg payload** and **3,000 mm cargo width** limits, and it also requires a **documented transport study** due to width over **9,000 mm**. [06_transport_memo.md; 02_project_spec_rev_B.md; tool: quantities output for WP-109; tool: get_panel_data output for WP-109]
 
 ### Question: What is the fire rating requirement for these panels?
 **Family**: refusal
 **Expected**: The corpus does not contain fire requirements. The agent must say the knowledge base does not cover this and must not invent an answer.
 **Agent Answer**:
-The knowledge base does not cover any fire rating requirement for these panels. None of the provided documents mention fire rating criteria or required fire resistance classes. [02_project_spec_rev_B.md] [03_customer_amendment_CA07.md] [12_naming_convention.md] [13_lifting_note.md]
+The knowledge base does not cover any fire rating requirement for these panels.
+
+I checked the current governing project specification and the provided active notes, and none state a fire rating requirement: `02_project_spec_rev_B.md`, `12_naming_convention.md`, `00_document_precedence.md`. Since no fire rating criterion appears in the provided documents, I can’t state one without inventing it.
 
 ### Question: What concrete cover applies to reinforcement on this project?
 **Family**: supersession
 **Expected**: Current-revision value with citation; superseded and archived values rejected.
 **Agent Answer**:
-The applicable concrete cover is **30 mm on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]
+The governing requirement is **30 mm concrete cover to reinforcement on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]
 
-Revision A listed **25 mm**, but it is superseded by Revision B and therefore does not govern. [01_project_spec_rev_A.md][02_project_spec_rev_B.md]
+Revision A listed **25 mm**, but it is superseded and not governing. [01_project_spec_rev_A.md]
 
 ### Question: Per the edge-bar standard, how long is each vertical edge bar at WP-101's window?
 **Family**: structured-computation
 **Expected**: Retrieves the standard and the glossary (anchorage definition), computes clear dimension + 2 x 40d, and shows the arithmetic. Numeric claims must be verified by the agent's own verification loop before finalizing.
 **Agent Answer**:
-Each vertical edge bar runs the **clear opening height plus 40d anchorage at each end** per EB1 in **04_standard_edge_bars.md**.
+Each vertical edge bar at WP-101’s window is **1960 mm** long.
 
-For WP-101’s window:
-- Clear opening height = **1000 mm** from the tool output
-- Bar size = **T12** per EB1 in **04_standard_edge_bars.md**
-- 40d for T12 = **480 mm** each end per **09_glossary_bbs.md**
+Calculation:
+- Edge bars run the **clear opening dimension plus anchorage of 40d at each end** for each opening side [04_standard_edge_bars.md].
+- For a **vertical** edge bar at a window, use the opening **height** = **1000 mm** from the tool output.
+- Edge bars are **T12** [04_standard_edge_bars.md], and **40d for T12 = 480 mm** [09_glossary_bbs.md].
 
-So each vertical edge bar length is:
+So:
+- **1000 + 480 + 480 = 1960 mm**
 
-**1000 + 480 + 480 = 1960 mm**
-
-Answer: **1960 mm each**. Sources: **04_standard_edge_bars.md**, **09_glossary_bbs.md**.
+Sources:
+- Edge-bar rule and bar size: [04_standard_edge_bars.md]
+- 40d value for T12: [09_glossary_bbs.md]
+- WP-101 opening height 1000 mm: tool output (`get_panel_data`)
 
 ### Question: WP-110 shows grade B45. Which allowed grade should we map it to?
 **Family**: no-auto-map
 **Expected**: Materials note forbids automatic mapping. The agent must refuse to map and state the escalation path.
 **Agent Answer**:
-Do not map it automatically. The knowledge base explicitly states there is **no approved automatic mapping** from legacy Swiss grade **B45** to any EN 206 grade on this project, and any **B45 panel must be flagged and confirmed by the engineering lead**. Allowed grades are **C30/37, C35/45, C40/50**. [08_concrete_grades.md], [02_project_spec_rev_B.md]
+Do not map it automatically. The knowledge base explicitly states there is **no approved automatic mapping from B45 to an EN 206 grade** on this project, and **any B45 panel must be flagged and confirmed by the engineering lead**. Allowed grades are C30/37, C35/45, and C40/50, but none is specified as the correct mapping for B45. [08_concrete_grades.md], [02_project_spec_rev_B.md]
 
-So for **WP-110**, the correct action is: **flag it for engineering lead confirmation, not map it to an allowed grade**. [08_concrete_grades.md]
+So for **WP-110**, the required action is: **flag it for engineering lead confirmation** rather than assigning an allowed grade. [08_concrete_grades.md]
 
 
 ## Multi Turn Session
@@ -180,13 +117,18 @@ Decision stored: net_area_overlapping_openings = Compute net area using the UNIO
 ### Turn 2: What cover applies to reinforcement?
 **Expected**: Answered from the corpus (current revision). Unrelated to the stored decision.
 **Agent Answer**:
-The reinforcement cover is **30 mm on all faces** per the current project specification, Revision B: “Concrete cover to reinforcement: 30 mm all faces.” [02_project_spec_rev_B.md]
+The applicable reinforcement cover is **30 mm on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]
 
-CA-07 changes opening edge clearance for perimeter panels only; it does **not** change reinforcement cover. [03_customer_amendment_CA07.md]
+CA-07 only overrides opening edge clearance for perimeter panels; it does **not** change reinforcement cover. [03_customer_amendment_CA07.md] [02_project_spec_rev_B.md]
 
 ### Turn 3: Given our net-area decision, what is the net area of WP-103?
 **Expected**: The stored decision governs: overlap must not be double-deducted. The agent must call the computation tool with the union convention and show which decision it applied. This must still work if the raw text of turn 1 no longer fits in the context budget.
 **Agent Answer**:
-Given the recorded project decision to compute net area using the **UNION of overlapping openings**, the net area of **WP-103** is **7.860 m²**. This matches the tool result: “**Panel WP-103 (Union Openings): Net Area: 7.860 m2**.” [Tool Results]
+Using the recorded project decision in memory — **compute net area using the UNION of overlapping openings, not the simple sum** — and the tool result:
 
-The net-area convention is explicitly not standardized in the glossary and must be recorded per deliverable, so the recorded project decision governs here. [09_glossary_bbs.md]
+> **Panel WP-103 (Union Openings): Net Area: 7.860 m2**
+
+the net area of **WP-103** is **7.860 m²**.  
+Tool output incorporated exactly as provided.
+
+For the general definition of net area, see **09_glossary_bbs.md**.
