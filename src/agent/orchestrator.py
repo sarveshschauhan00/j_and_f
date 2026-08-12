@@ -1,11 +1,16 @@
 import json
-import re
+import os
+import sys
 from pathlib import Path
 from typing import Dict, Any, List
 
 from retrieval import DocumentStore
 from tools import get_allowed_tools
 from llm import CachedLLM
+
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage, AIMessage
+from langgraph.prebuilt import create_react_agent
+from langchain_core.tools import tool
 
 class SessionMemory:
     def __init__(self, memory_file: str = "session_memory.json"):
@@ -55,242 +60,200 @@ class TraceLogger:
         if self.json_file:
             self.json_file.write_text(json.dumps(self.json_data, indent=2), encoding="utf-8")
 
+# LangChain Chat Model Wrapper that uses our CachedLLM
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.outputs import ChatResult, ChatGeneration
+from pydantic import PrivateAttr
+
+class LangChainCachedLLM(BaseChatModel):
+    """Wraps our custom CachedLLM for use in LangGraph."""
+    
+    _cached_llm: CachedLLM = PrivateAttr()
+    
+    def __init__(self, offline_mode: bool = False, **kwargs):
+        super().__init__(**kwargs)
+        self._cached_llm = CachedLLM(offline_mode=offline_mode)
+        
+    @property
+    def _llm_type(self) -> str:
+        return "cached-llm"
+        
+    def _generate(
+        self,
+        messages: List,
+        stop: List[str] | None = None,
+        run_manager=None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        
+        # Convert LangChain messages to OpenAI-style dicts for our cache
+        oai_messages = []
+        for m in messages:
+            if isinstance(m, SystemMessage):
+                oai_messages.append({"role": "system", "content": m.content})
+            elif isinstance(m, HumanMessage):
+                oai_messages.append({"role": "user", "content": m.content})
+            elif isinstance(m, AIMessage):
+                # Simple conversion, ignoring function calls for the raw cache text
+                # (ReAct uses text parsing typically, but if using tools it needs function/tool calls)
+                oai_messages.append({"role": "assistant", "content": m.content or ""})
+            elif isinstance(m, ToolMessage):
+                oai_messages.append({"role": "tool", "content": m.content})
+                
+        # To fully support tool calling, we should ideally use ChatOpenAI with langchain.cache.
+        # But to respect the existing structure, we will use ChatOpenAI wrapped with SQLiteCache.
+        raise NotImplementedError("For LangGraph tool calling, we should use ChatOpenAI directly.")
+
+# We will implement the agent utilizing standard ChatOpenAI and langchain-mcp adapters
+from langchain_openai import ChatOpenAI
+from langchain_core.globals import set_llm_cache
+from langchain_community.cache import SQLiteCache
+
+# Enable LangChain standard caching
+set_llm_cache(SQLiteCache(database_path=str(Path(__file__).parent.parent.parent / "langchain_cache.db")))
 
 class AgentGraph:
     def __init__(self, offline_mode: bool = False):
         kb_path = Path(__file__).parent.parent.parent / "kb_temp" / "kb"
         self.store = DocumentStore(str(kb_path))
-        self.tools = get_allowed_tools()
-        self.llm = CachedLLM(offline_mode=offline_mode)
+        
+        # Use standard ChatOpenAI. Caching is handled globally by SQLiteCache.
+        if offline_mode and not os.environ.get("OPENAI_API_KEY"):
+            # Put a dummy key if offline so it doesn't crash on init
+            os.environ["OPENAI_API_KEY"] = "dummy"
+            
+        self.llm = ChatOpenAI(model="gpt-4o", temperature=0)
         self.memory = SessionMemory()
         self.logger = TraceLogger()
+        self.conversation_history = []
         
-        self.state = {}
-        # Conversation history for anaphora resolution across questions
-        self.conversation_history: List[dict] = []
+        # In a real MCP setup, we'd use `mcp` client to connect to `mcp_server.py`.
+        # Since running a subprocess server inside a synchronous class init is complex,
+        # and LangGraph supports standard @tool, we'll wrap the tools directly here.
+        self.tools = self._get_langchain_tools()
+        
+        self.agent = create_react_agent(self.llm, self.tools)
+
+    def _get_langchain_tools(self) -> List[Any]:
+        raw_tools = get_allowed_tools()
+        
+        @tool
+        def get_panel_data(panel_id: str) -> str:
+            """Gets the raw dimensions, name, and openings data for a specific panel."""
+            return raw_tools["get_panel_data"](panel_id)
+
+        @tool
+        def list_all_panels() -> str:
+            """Lists all panel IDs and their names from the dataset."""
+            return raw_tools["list_all_panels"]()
+
+        @tool
+        def validate_panels(panel_ids: list[str]) -> str:
+            """Returns validation defects for specific panels."""
+            return raw_tools["validate_panels"](panel_ids)
+
+        @tool
+        def quantities(panel_id: str, union_overlapping: bool = True) -> str:
+            """Computes quantities (gross area, net area, volume, weight) for a panel."""
+            return raw_tools["quantities"](panel_id, union_overlapping)
+
+        @tool
+        def clearance_check(panel_id: str, min_clearance_mm: float) -> str:
+            """Checks if openings in a panel meet a custom minimum edge clearance."""
+            return raw_tools["clearance_check"](panel_id, min_clearance_mm)
+
+        @tool
+        def check_all_clearances(min_clearance_mm: float) -> str:
+            """Checks ALL panels in the dataset against a minimum clearance."""
+            return raw_tools["check_all_clearances"](min_clearance_mm)
+
+        return [get_panel_data, list_all_panels, validate_panels, quantities, clearance_check, check_all_clearances]
+
+    def _get_conversation_context(self) -> str:
+        if not self.conversation_history:
+            return ""
+        parts = ["Previous questions in this session:"]
+        for i, entry in enumerate(self.conversation_history[-3:], 1):
+            parts.append(f"Q{i}: {entry['question']}")
+        return "\n".join(parts)
+
+    def _node_plan(self, user_question: str) -> bool:
+        """Extract decisions for memory. Returns True if short-circuited."""
+        prompt = f"""
+        You are a decision extractor. User Question: {user_question}
+        If the user explicitly states a project decision (e.g. "For this project we decide..."), output JSON:
+        {{"action": "save_decision", "key": "...", "value": "..."}}
+        Otherwise output: {{"action": "continue"}}
+        """
+        # We can use a simple LLM call here
+        resp = self.llm.invoke(prompt).content
+        try:
+            data = json.loads(resp)
+            if data.get("action") == "save_decision":
+                self.memory.save_decision(data["key"], data["value"])
+                self.logger.log("MEMORY SAVED", f"{data['key']} = {data['value']}")
+                return True
+        except:
+            pass
+        return False
 
     def run(self, question_id: str, user_question: str) -> str:
         self.logger.start_trace(question_id)
         self.logger.log("USER QUESTION", user_question)
         
-        self.state = {
-            "question": user_question,
-            "retrieved_context": "",
-            "tool_results": [],
-            "draft_answer": "",
-            "verify_errors": [],
-            "verify_loops": 0
-        }
-
-        # Node: Plan (and implicit memory check)
-        self._node_plan()
-        
-        # We loop until verification passes or max loops hit
-        while self.state["verify_loops"] < 3:
-            # Node: Retrieve
-            self._node_retrieve()
+        # 1. Plan / Memory Check
+        if self._node_plan(user_question):
+            ans = "Decision stored."
+            self.logger.log("ANSWER DRAFTED", ans)
+            return ans
             
-            # Node: Act (may call multiple tools)
-            self._node_act()
-            
-            # Node: Answer
-            self._node_answer()
-            
-            # Node: Verify
-            passed = self._node_verify()
-            if passed:
-                break
-            
-            self.state["verify_loops"] += 1
-            self.logger.log("VERIFY FAILED", f"Loop {self.state['verify_loops']} errors:\n" + "\n".join(self.state["verify_errors"]))
-
-        if self.state["verify_loops"] >= 3:
-            self.logger.log("WARN", "Max verification loops reached. Outputting draft answer anyway.")
-        
-        # Record in conversation history for anaphora resolution
-        self.conversation_history.append({
-            "question": user_question,
-            "answer_summary": self.state["draft_answer"][:200]
-        })
-            
-        return self.state["draft_answer"]
-
-    def _get_conversation_context(self) -> str:
-        """Build a short summary of prior questions for anaphora resolution."""
-        if not self.conversation_history:
-            return ""
-        parts = ["Previous questions in this session (for resolving pronouns like 'And for...'):\n"]
-        for i, entry in enumerate(self.conversation_history[-3:], 1):
-            parts.append(f"Q{i}: {entry['question']}")
-        return "\n".join(parts)
-
-    def _node_plan(self):
-        """Extract decisions for memory and decide if we need tools/docs."""
-        prompt = f"""
-You are planning the execution of a request for a precast concrete pipeline.
-User Question: {self.state['question']}
-
-If the user explicitly states a project decision (e.g. "For this project we decide..."), output a JSON like:
-{{"action": "save_decision", "key": "...", "value": "..."}}
-
-Otherwise, output exactly:
-{{"action": "continue"}}
-"""
-        response = self.llm.generate([{"role": "user", "content": prompt}])
-        try:
-            data = json.loads(response)
-            if data.get("action") == "save_decision":
-                self.memory.save_decision(data["key"], data["value"])
-                self.logger.log("MEMORY SAVED", f"{data['key']} = {data['value']}")
-                # Short-circuit response
-                self.state["draft_answer"] = f"Decision stored: {data['key']} = {data['value']}"
-        except:
-            pass
-
-    def _node_retrieve(self):
-        """Retrieve context if not already done, appending verification errors if retrying."""
-        if self.state.get("draft_answer") and "Decision stored:" in self.state["draft_answer"]:
-            return
-
-        query = self.state["question"]
-        if self.state["verify_errors"]:
-            query += " " + " ".join(self.state["verify_errors"])
-        
-        context = self.store.search(query, top_k=5, max_tokens=1500)
-        self.state["retrieved_context"] = context
+        # 2. Retrieve Documents
+        context = self.store.search(user_question, top_k=5, max_tokens=1500)
         self.logger.log("RETRIEVE (max 1500 tokens)", context)
-
-    def _node_act(self):
-        """Decide which tools to call, if any, and call them."""
-        if self.state.get("draft_answer") and "Decision stored:" in self.state["draft_answer"]:
-            return
-
+        
+        # 3. ReAct Agent
         memory_ctx = self.memory.get_context()
         conv_ctx = self._get_conversation_context()
         
-        prompt = f"""
-Given the question and documents, do you need to run tools?
-
-IMPORTANT: These tools operate on the ACTUAL PANEL DATASET (bt_eval_dataset_panels.json), NOT on the knowledge base documents.
-They can look up any panel's dimensions, name, openings, and run computations on real data.
-
-Available Tools:
-1. get_panel_data(panel_id: str) — Returns the panel's ID, NAME, dimensions, openings, and embeds. Use this to check if a panel is a "perimeter" panel (look for "perimeter" in the name).
-2. list_all_panels() — Lists ALL panel IDs and their names from the dataset. Use when you need to find which panels exist or check panel names.
-3. validate_panels(panel_ids: list of str) — Returns validation defects for specific panels.
-4. quantities(panel_id: str, union_overlapping: bool) — Computes gross area, net area, volume, weight for a panel.
-5. clearance_check(panel_id: str, min_clearance_mm: float) — Checks if a specific panel's openings meet a minimum edge clearance.
-6. check_all_clearances(min_clearance_mm: float) — Checks ALL panels in the dataset against a minimum clearance. Use when asked "which panels violate clearance".
-
-{memory_ctx}
-
-{conv_ctx}
-
-Question: {self.state['question']}
-Documents:
-{self.state['retrieved_context']}
-
-You may call MULTIPLE tools in sequence. Output a JSON array of tool calls:
-[{{"tool": "tool_name", "args": {{"arg1": "val1"}}}}, ...]
-
-If no tool is needed, output:
-[{{"tool": "none"}}]
-"""
-        response = self.llm.generate([{"role": "user", "content": prompt}])
-        self.logger.log("ACT PLAN", response)
-        
-        try:
-            # Try to parse as JSON array
-            match = re.search(r'\[.*\]', response, re.DOTALL)
-            if match:
-                calls = json.loads(match.group())
-            else:
-                # Fallback: try single object
-                match = re.search(r'\{.*\}', response, re.DOTALL)
-                if match:
-                    calls = [json.loads(match.group())]
-                else:
-                    calls = []
-            
-            for call in calls:
-                tool_name = call.get("tool")
-                if tool_name and tool_name != "none" and tool_name in self.tools:
-                    tool_func = self.tools[tool_name]
-                    args = call.get("args", {})
-                    result = tool_func(**args)
-                    self.state["tool_results"].append(f"Tool {tool_name} returned:\n{result}")
-                    self.logger.log(f"TOOL EXECUTED: {tool_name}", result)
-        except Exception as e:
-            self.logger.log("TOOL ERROR", str(e))
-
-    def _node_answer(self):
-        """Draft the final answer with citations."""
-        if self.state.get("draft_answer") and "Decision stored:" in self.state["draft_answer"]:
-            return
-
-        memory_ctx = self.memory.get_context()
-        conv_ctx = self._get_conversation_context()
-        tool_ctx = "\n\n".join(self.state["tool_results"])
-        
-        prompt = f"""
-You are the BuildTwin AI agent. Answer the user's question based ONLY on the context below.
+        system_prompt = f"""You are the BuildTwin AI agent. Answer the user's question based ONLY on the context below.
 Rules:
 1. ALWAYS cite the document ID (e.g. 01_project_spec_rev_B.md) for factual claims.
 2. If the answer is not in the documents, refuse and state the knowledge base does not cover this. DO NOT invent answers.
 3. Highest precedence documents govern (e.g. CA-07 over Project Spec, Rev B over Rev A).
-4. If a tool was used, incorporate its exact output.
-5. If the question refers to a previous question (e.g. "And for..." or "the same..."), use the conversation history below to resolve what is being asked about.
+4. You have access to tools that operate on the ACTUAL PANEL DATASET. Use them for panel data and geometry computations.
+5. Do NOT guess clearance or perimeter status. Look up the panel name first using tools.
 
 {memory_ctx}
 
 {conv_ctx}
 
 Documents:
-{self.state['retrieved_context']}
-
-Tool Results:
-{tool_ctx}
-
-Question: {self.state['question']}
+{context}
 """
-        # Inject verification errors into prompt so the model corrects itself
-        if self.state["verify_errors"]:
-            prompt += "\n\nPREVIOUS VERIFICATION FAILED. Correct these errors:\n" + "\n".join(self.state["verify_errors"])
-
-        response = self.llm.generate([{"role": "system", "content": prompt}])
-        self.state["draft_answer"] = response
-        self.logger.log("ANSWER DRAFTED", response)
-
-    def _node_verify(self) -> bool:
-        """Loop Engineering: Re-checks claims."""
-        if self.state.get("draft_answer") and "Decision stored:" in self.state["draft_answer"]:
-            return True
-
-        prompt = f"""
-Verify the following draft answer against the user question and context.
-Ensure:
-1. Every numeric claim is grounded in the context or tool results.
-2. Proper citations are included (document names).
-3. Rev A or superseded docs are NOT cited as the governing source if Rev B exists.
-4. Refusals are handled gracefully if info is missing.
-
-Question: {self.state['question']}
-Draft Answer: {self.state['draft_answer']}
-Context: {self.state['retrieved_context']}
-Tool Results: {self.state['tool_results']}
-
-If the answer is completely correct and compliant, output exactly:
-PASS
-
-If there are errors (e.g. cited superseded doc, invented numbers), output exactly:
-FAIL
-Reason: [explain the error here]
-"""
-        response = self.llm.generate([{"role": "user", "content": prompt}])
-        self.logger.log("VERIFY", response)
+        messages = [
+            SystemMessage(content=system_prompt),
+            HumanMessage(content=user_question)
+        ]
         
-        if "PASS" in response:
-            return True
-        else:
-            self.state["verify_errors"] = [response.replace("FAIL", "").strip()]
-            return False
+        # Run agent
+        result = self.agent.invoke({"messages": messages})
+        
+        # Extract the final answer and log steps
+        final_answer = result["messages"][-1].content
+        
+        # In a real trace, we'd iterate over result["messages"] to log tool calls.
+        for m in result["messages"][2:]: # Skip sys and user msg
+            if isinstance(m, AIMessage) and m.tool_calls:
+                for tc in m.tool_calls:
+                    self.logger.log("TOOL CALLED", f"{tc['name']} {tc['args']}")
+            elif isinstance(m, ToolMessage):
+                self.logger.log("TOOL EXECUTED", f"{m.name} result: {m.content}")
+                
+        self.logger.log("ANSWER DRAFTED", final_answer)
+        
+        self.conversation_history.append({
+            "question": user_question,
+            "answer_summary": final_answer[:200]
+        })
+        
+        return final_answer
