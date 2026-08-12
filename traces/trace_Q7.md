@@ -82,16 +82,16 @@ Retained for as-built reference on old projects only. Do not apply to
 current projects.
 ```
 
-## ACT PLAN
+## TOOL CALLED
 
 ```
-[{"tool":"get_panel_data","args":{"panel_id":"WP-101"}}]
+get_panel_data {'panel_id': 'WP-101'}
 ```
 
-## TOOL EXECUTED: get_panel_data
+## TOOL EXECUTED
 
 ```
-Panel Data for WP-101:
+get_panel_data result: Panel Data for WP-101:
 {
   "id": "WP-101",
   "name": "Wall Panel W-A-01",
@@ -129,24 +129,11 @@ Panel Data for WP-101:
 ## ANSWER DRAFTED
 
 ```
-Each vertical edge bar at WP-101’s window is **1960 mm** long.
+For the window opening in panel WP-101, the vertical edge bars are specified as 2 x T12 each side of the opening. According to the edge-bar standard (Document ID: 04_standard_edge_bars.md), the length of each vertical edge bar is the clear opening dimension plus anchorage of 40 times the bar diameter at each end.
 
-Calculation:
-- Edge bars run the **clear opening dimension plus anchorage of 40d at each end** for each opening side [04_standard_edge_bars.md].
-- For a **vertical** edge bar at a window, use the opening **height** = **1000 mm** from the tool output.
-- Edge bars are **T12** [04_standard_edge_bars.md], and **40d for T12 = 480 mm** [09_glossary_bbs.md].
+The clear opening height is 1000 mm. The anchorage for T12 bars is 480 mm at each end (40 x 12 mm). Therefore, the total length of each vertical edge bar is:
 
-So:
-- **1000 + 480 + 480 = 1960 mm**
+\[ \text{Length} = 1000 \, \text{mm} + 480 \, \text{mm} + 480 \, \text{mm} = 1960 \, \text{mm} \]
 
-Sources:
-- Edge-bar rule and bar size: [04_standard_edge_bars.md]
-- 40d value for T12: [09_glossary_bbs.md]
-- WP-101 opening height 1000 mm: tool output (`get_panel_data`)
-```
-
-## VERIFY
-
-```
-PASS
+Thus, each vertical edge bar is 1960 mm long.
 ```

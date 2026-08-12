@@ -10,20 +10,24 @@
       "content": "--- Document: 07_qc_feedback_extract.md | Section: # QC Feedback Tracker \u2014 Extract, W-A Series Review ---\n# QC Feedback Tracker \u2014 Extract, W-A Series Review\nUpdated: 2026-06-20 \u00b7 Status: INFORMATIONAL\n\nFB-09: Duplicate panel IDs found in merged exports (two sources kept their\nown numbering). Ingestion must detect and report; never silently keep one.\nFB-12: Electrical boxes found INSIDE openings on W-A series panels. Root\ncause upstream (model authoring). Validator must flag embeds inside openings.\nFB-15: One upstream tool exports metres instead of millimetres after a\nversion update. Plausibility checks required at ingestion.\n\n--- Document: 05_legacy_note_2019.md | Section: # Legacy Detailing Note LDN-2019-3 (ARCHIVED) ---\n# Legacy Detailing Note LDN-2019-3 (ARCHIVED)\nIssued: 2019-04-02 \u00b7 Status: ARCHIVED \u2014 NOT GOVERNING\n\nHistorical values used on pre-2020 precast projects:\n- Minimum opening edge clearance: 75 mm\n- Concrete cover: 20 mm\n- Edge bars: 2 x T10 each side of openings\n- Transport: 10,000 kg on legacy fleet\n\nRetained for as-built reference on old projects only. Do not apply to\ncurrent projects.\n\n--- Document: 12_naming_convention.md | Section: # Modeling Note \u2014 Panel Naming Convention ---\n# Modeling Note \u2014 Panel Naming Convention\nRevision: 1.1 \u00b7 Status: ACTIVE\n\nPattern: \"Wall Panel W-<series>-<nn> (<qualifier>)\".\n- Series A: internal core walls, Level 0.\n- Series B: internal partition walls.\n- Series C: external walls; perimeter panels carry the qualifier\n  \"perimeter\" in the name and fall under customer amendment CA-07.\n- Series D: shaft walls.\nIDs (WP-xxx) are assigned by the ingestion pipeline and must be unique per\nproject; names come from the source model and may repeat across sources.\n\n--- Document: 08_concrete_grades.md | Section: # Materials Note MN-11 \u2014 Concrete Grades ---\n# Materials Note MN-11 \u2014 Concrete Grades\nRevision: 1.2 \u00b7 2026-02-01 \u00b7 Status: ACTIVE\n\nAllowed grades on BT-EVAL-DC01: C30/37, C35/45, C40/50 (EN 206 notation).\n\nKnown issue: legacy Swiss models sometimes carry grade \"B45\" (old SIA\nnotation). There is NO approved automatic mapping from B45 to an EN 206\ngrade on this project. Any B45 panel must be flagged and confirmed by the\nengineering lead. Do not auto-map.\n\n--- Document: 03_customer_amendment_CA07.md | Section: # Customer Amendment CA-07 \u2014 Perimeter Panels ---\n# Customer Amendment CA-07 \u2014 Perimeter Panels\nIssued: 2026-06-02 \u00b7 Status: ACTIVE \u00b7 Scope: BT-EVAL-DC01 only\n\nPer client security requirements for the data-center perimeter:\n\nCA-07.1 For all PERIMETER panels (any panel whose name contains\n\"perimeter\"), the minimum opening edge clearance is 150 mm, overriding\nthe project specification for those panels only.\n\nCA-07.2 All other panels remain governed by the project specification."
     },
     {
-      "step": "ACT PLAN",
-      "content": "[{\"tool\":\"get_panel_data\",\"args\":{\"panel_id\":\"WP-109\"}}]"
+      "step": "TOOL CALLED",
+      "content": "list_all_panels {}"
     },
     {
-      "step": "TOOL EXECUTED: get_panel_data",
-      "content": "Panel Data for WP-109:\n{\n  \"id\": \"WP-109\",\n  \"name\": \"Wall Panel W-C-03 (perimeter mega-panel)\",\n  \"width\": 12500.0,\n  \"height\": 3500.0,\n  \"thickness\": 250.0,\n  \"concrete_grade\": \"C40/50\",\n  \"openings\": [\n    {\n      \"id\": \"WP-109-O1\",\n      \"type\": \"door\",\n      \"x\": 2000.0,\n      \"y\": 150.0,\n      \"w\": 1200.0,\n      \"h\": 2400.0\n    },\n    {\n      \"id\": \"WP-109-O2\",\n      \"type\": \"window\",\n      \"x\": 6000.0,\n      \"y\": 1200.0,\n      \"w\": 1800.0,\n      \"h\": 1200.0\n    }\n  ],\n  \"embeds\": [\n    {\n      \"id\": \"WP-109-E1\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 2000.0,\n      \"y\": 3350.0\n    },\n    {\n      \"id\": \"WP-109-E2\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 10500.0,\n      \"y\": 3350.0\n    }\n  ]\n}"
+      "step": "TOOL CALLED",
+      "content": "get_panel_data {'panel_id': 'WP-109'}"
+    },
+    {
+      "step": "TOOL EXECUTED",
+      "content": "list_all_panels result: All panels in dataset:\nWP-101 \u2014 Wall Panel W-A-01 (status: ok)\nWP-102 \u2014 Wall Panel W-A-02 (status: ok)\nWP-103 \u2014 Wall Panel W-A-03 (status: ok)\nWP-104 \u2014 Wall Panel W-B-01 (status: ok)\nWP-102-DUP4 \u2014 Wall Panel W-B-02 (status: ok)\nWP-106 \u2014 Wall Panel W-B-03 (status: rejected)\nWP-107 \u2014 Wall Panel W-C-01 (status: ok)\nWP-108 \u2014 Wall Panel W-C-02 (status: ok)\nWP-109 \u2014 Wall Panel W-C-03 (perimeter mega-panel) (status: ok)\nWP-110 \u2014 Wall Panel W-D-01 (status: ok)"
+    },
+    {
+      "step": "TOOL EXECUTED",
+      "content": "get_panel_data result: Panel Data for WP-109:\n{\n  \"id\": \"WP-109\",\n  \"name\": \"Wall Panel W-C-03 (perimeter mega-panel)\",\n  \"width\": 12500.0,\n  \"height\": 3500.0,\n  \"thickness\": 250.0,\n  \"concrete_grade\": \"C40/50\",\n  \"openings\": [\n    {\n      \"id\": \"WP-109-O1\",\n      \"type\": \"door\",\n      \"x\": 2000.0,\n      \"y\": 150.0,\n      \"w\": 1200.0,\n      \"h\": 2400.0\n    },\n    {\n      \"id\": \"WP-109-O2\",\n      \"type\": \"window\",\n      \"x\": 6000.0,\n      \"y\": 1200.0,\n      \"w\": 1800.0,\n      \"h\": 1200.0\n    }\n  ],\n  \"embeds\": [\n    {\n      \"id\": \"WP-109-E1\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 2000.0,\n      \"y\": 3350.0\n    },\n    {\n      \"id\": \"WP-109-E2\",\n      \"type\": \"lifting_anchor\",\n      \"x\": 10500.0,\n      \"y\": 3350.0\n    }\n  ]\n}"
     },
     {
       "step": "ANSWER DRAFTED",
-      "content": "For **WP-109**, the governing minimum opening edge clearance is **150 mm** under **Customer Amendment CA-07**, because its name contains **\u201cperimeter\u201d**:  \n- Tool output: `name = \"Wall Panel W-C-03 (perimeter mega-panel)\"`  \n- CA-07 applies to any panel whose name contains \u201cperimeter\u201d and sets the minimum opening edge clearance to **150 mm**, overriding the project specification for those panels only [03_customer_amendment_CA07.md].\n\nSo the governing document is **03_customer_amendment_CA07.md**."
-    },
-    {
-      "step": "VERIFY",
-      "content": "PASS"
+      "content": "The governing minimum opening edge clearance for panel WP-109 is 150 mm, as it is a perimeter panel. This requirement is set by Customer Amendment CA-07, specifically CA-07.1, which applies to all perimeter panels (03_customer_amendment_CA07.md)."
     }
   ]
 }

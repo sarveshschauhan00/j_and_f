@@ -72,22 +72,8 @@ grade on this project. Any B45 panel must be flagged and confirmed by the
 engineering lead. Do not auto-map.
 ```
 
-## ACT PLAN
-
-```
-[{"tool":"none"}]
-```
-
 ## ANSWER DRAFTED
 
 ```
-The governing requirement is **30 mm concrete cover to reinforcement on all faces** per the current project specification, Revision B. [02_project_spec_rev_B.md]
-
-Revision A listed **25 mm**, but it is superseded and not governing. [01_project_spec_rev_A.md]
-```
-
-## VERIFY
-
-```
-PASS
+The concrete cover to reinforcement on this project is 30 mm on all faces, as specified in the current Project Specification — BT-EVAL-DC01, Revision B (02_project_spec_rev_B.md).
 ```

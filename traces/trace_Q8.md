@@ -73,22 +73,8 @@ IDs (WP-xxx) are assigned by the ingestion pipeline and must be unique per
 project; names come from the source model and may repeat across sources.
 ```
 
-## ACT PLAN
-
-```
-[{"tool": "none"}]
-```
-
 ## ANSWER DRAFTED
 
 ```
-Do not map it automatically. The knowledge base explicitly states there is **no approved automatic mapping from B45 to an EN 206 grade** on this project, and **any B45 panel must be flagged and confirmed by the engineering lead**. Allowed grades are C30/37, C35/45, and C40/50, but none is specified as the correct mapping for B45. [08_concrete_grades.md], [02_project_spec_rev_B.md]
-
-So for **WP-110**, the required action is: **flag it for engineering lead confirmation** rather than assigning an allowed grade. [08_concrete_grades.md]
-```
-
-## VERIFY
-
-```
-PASS
+The knowledge base does not cover this. The document "08_concrete_grades.md" specifies that there is no approved automatic mapping from grade B45 to an EN 206 grade on this project. Any panel with grade B45 must be flagged and confirmed by the engineering lead.
 ```

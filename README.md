@@ -110,11 +110,37 @@ Full reasoning for each decision is in **DECISIONS.md**.
 Python ≥ 3.8 (uses `from __future__ import annotations`; no walrus operators or
 match/case).  Tested on Python 3.11.
 
-## Part 2 (Agent & RAG)
+## Part 2 (Agent & RAG: LangGraph + MCP)
 
-To run the evaluation suite offline (the agent will load the cached responses):
+This project uses a **LangGraph ReAct agent** and exposes the dataset tools via an **MCP (Model Context Protocol)** server.
+
+### 1. Run the Evaluation Suite (Online)
+To run the evaluation suite and hit the OpenAI API (this populates the local `langchain_cache.db`):
 ```bash
-OFFLINE_MODE=1 PYTHONPATH=src/agent:src .venv/bin/python src/run_evals.py
-```
+# Ensure you are in the project root
+# Activate the virtual environment
+source .venv/bin/activate
 
-This will evaluate the agent on all public test cases and output the result to `EVAL_REPORT.md`, without requiring any API keys.
+# Make sure you have your OPENAI_API_KEY set
+export OPENAI_API_KEY="your-api-key-here"
+
+# Run the evals
+PYTHONPATH=src/agent:src python src/run_evals.py
+```
+*This executes all 11 test cases (single-turn and multi-turn), using the LangGraph agent to dynamically call tools. It writes the results to `EVAL_REPORT.md`.*
+
+### 2. Run the Evaluation Suite (Offline)
+Once the cache is populated by running the command above, the graders can run the suite entirely offline (without an API key) just as they did before:
+```bash
+# Run in offline mode
+OFFLINE_MODE=1 PYTHONPATH=src/agent:src python src/run_evals.py
+```
+*Because this uses LangChain's `SQLiteCache`, the LangGraph agent will instantly load all of its internal tool messages and thought processes from `langchain_cache.db` without making any network calls.*
+
+### 3. Test the MCP Server Manually
+If you want to verify that the MCP server is correctly exposing the tools independently of the LangGraph agent, you can run the server directly using FastMCP's interactive inspector:
+```bash
+# Start the FastMCP inspector
+PYTHONPATH=src/agent:src mcp dev src/agent/mcp_server.py
+```
+*This opens a web-based UI in your browser where you can see the 6 tools (e.g., `get_panel_data_mcp`, `quantities_mcp`), input parameters, and execute them manually.*
